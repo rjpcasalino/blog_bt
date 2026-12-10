@@ -11,6 +11,11 @@ Recently, Unsloth released **[Unsloth Studio](https://github.com/unslothai/unslo
 
 Here is how they compared.
 
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 1.5em 0;">
+  <img src="/static/imgs/dual-rx7600xt-1.jpg" alt="Dual AMD Radeon RX 7600 XT Windows 11 homelab LLM server" style="max-width: 100%; width: 48%; min-width: 260px; height: auto; border-radius: 6px;">
+  <img src="/static/imgs/dual-rx7600xt-2.jpg" alt="Close-up of the dual AMD Radeon RX 7600 XT 32 GB VRAM setup" style="max-width: 100%; width: 48%; min-width: 260px; height: auto; border-radius: 6px;">
+</div>
+
 ## Setup & First Impressions
 
 Installing Unsloth Studio on Windows with AMD GPUs was surprisingly smooth:
