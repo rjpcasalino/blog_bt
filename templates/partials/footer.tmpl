@@ -82,14 +82,22 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     imgs.forEach(img => {
       img.style.cursor = 'zoom-in';
-      img.addEventListener('click', () => {
+      const parentLink = img.closest('a');
+      const openLightbox = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         bigImg.src = img.src;
         bigImg.alt = img.alt || '';
         const nextP = img.nextElementSibling && img.nextElementSibling.tagName === 'P' ? img.nextElementSibling : null;
         const capText = nextP ? nextP.textContent.replace(/\s*\(Click to enlarge\)\s*/i, '').trim() : (img.alt || '');
         caption.textContent = capText;
         overlay.style.display = 'flex';
-      });
+      };
+      if (parentLink) {
+        parentLink.addEventListener('click', openLightbox);
+      } else {
+        img.addEventListener('click', openLightbox);
+      }
     });
   })();
 </script>
