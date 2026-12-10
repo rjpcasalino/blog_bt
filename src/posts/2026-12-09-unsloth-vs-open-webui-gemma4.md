@@ -11,9 +11,15 @@ Recently, Unsloth released **[Unsloth Studio](https://github.com/unslothai/unslo
 
 Here is how they compared.
 
-<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 1.5em 0;">
-  <img src="/static/imgs/dual-rx7600xt-1.jpg" alt="Dual AMD Radeon RX 7600 XT Windows 11 homelab LLM server" style="max-width: 100%; width: 48%; min-width: 260px; height: auto; border-radius: 6px;">
-  <img src="/static/imgs/dual-rx7600xt-2.jpg" alt="Close-up of the dual AMD Radeon RX 7600 XT 32 GB VRAM setup" style="max-width: 100%; width: 48%; min-width: 260px; height: auto; border-radius: 6px;">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
+  <div style="flex: 1 1 280px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/dual-rx7600xt-1.jpg" alt="Close-up of the dual AMD Radeon RX 7600 XT 32 GB VRAM setup, motherboard, SATA drives, and homelab dust" style="width: 100%; height: auto; border-radius: 6px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Closer look at the motherboard layout, dual-card clearance, SATA drive cabling, and a healthy layer of homelab dust. (Click to enlarge)</em></p>
+  </div>
+  <div style="flex: 1 1 280px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/dual-rx7600xt-2.jpg" alt="Dual AMD Radeon RX 7600 XT Windows 11 homelab LLM server covered in dust with SATA SSDs" style="width: 100%; height: auto; border-radius: 6px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>The dusty Gigabyte Radeon RX 7600 XT mounted externally on top, paired with the ASUS Radeon RX 7600 XT inside the case. (Click to enlarge)</em></p>
+  </div>
 </div>
 
 ## Setup & First Impressions

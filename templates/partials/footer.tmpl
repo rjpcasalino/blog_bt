@@ -63,6 +63,35 @@
       pre.appendChild(btn);
     });
   }
+
+  // Click-to-zoom lightbox for blog images
+  (function() {
+    const imgs = document.querySelectorAll('.container img[src^="/static/imgs/"], .container img.zoomable');
+    if (!imgs.length) return;
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;flex-direction:column;padding:24px;cursor:zoom-out;';
+    const bigImg = document.createElement('img');
+    bigImg.style.cssText = 'max-width:95vw;max-height:85vh;border-radius:6px;box-shadow:0 8px 32px rgba(0,0,0,0.6);';
+    const caption = document.createElement('div');
+    caption.style.cssText = 'color:#e4e4e7;margin-top:12px;font-size:0.95em;max-width:80vw;text-align:center;';
+    overlay.appendChild(bigImg);
+    overlay.appendChild(caption);
+    document.body.appendChild(overlay);
+    const close = () => { overlay.style.display = 'none'; };
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    imgs.forEach(img => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => {
+        bigImg.src = img.src;
+        bigImg.alt = img.alt || '';
+        const nextP = img.nextElementSibling && img.nextElementSibling.tagName === 'P' ? img.nextElementSibling : null;
+        const capText = nextP ? nextP.textContent.replace(/\s*\(Click to enlarge\)\s*/i, '').trim() : (img.alt || '');
+        caption.textContent = capText;
+        overlay.style.display = 'flex';
+      });
+    });
+  })();
 </script>
 </body>
 </html>
