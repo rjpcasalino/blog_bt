@@ -22,7 +22,7 @@ Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly in
 
 On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public Quantum Fiber IPv4 address.
 
-*Note: Once in Transparent Bridge mode, the C6500XK stops answering HTTP/HTTPS on the bridged port. If you ever need its UI back, you'll either plug into its other port or factory-reset it.*
+*Note: Once in Transparent Bridge mode, the C6500XK stops answering HTTP/HTTPS on the bridged port. If you ever need its UI back, you'll either plug into its other port or factory-reset it. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
 
 ## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
 
@@ -66,7 +66,17 @@ You want to see `Chain FORWARD (policy DROP)` with `RELATED,ESTABLISHED` and `br
 
 Quantum Fiber hands out dynamic IPv4 leases via DHCP, and when your public IPv4 changes, your 6in4 tunnel will stop passing traffic until you tell HE.net your new endpoint IP.
 
-On any always-on Linux box on your LAN (a Raspberry Pi, homelab server, etc.), a tiny 5-minute systemd timer keeps it updated automatically:
+### Option A (Easiest &amp; Fastest): Built-In ASUS DDNS
+
+Stock ASUS firmware (`ASUSWRT`) actually includes **`WWW.TUNNELBROKER.NET`** natively via `inadyn`, and fires it within **1&ndash;2 seconds** whenever WAN binds a new IPv4:
+
+1. Go to **WAN &rarr; DDNS**.
+2. Set **Enable the DDNS Client** to **Yes** and **Server** to **`WWW.TUNNELBROKER.NET`**.
+3. Enter your **Tunnel ID** as **Host Name**, your HE.net **Username**, and your HE.net **Update Key** as **Password / DDNS Key**.
+
+### Option B (Optional Safety Net): 1-Minute Linux Timer
+
+If you also want email notifications or a 60-second backup check from an always-on Linux box on your LAN (a Raspberry Pi, homelab server, etc.), a tiny 1-minute systemd timer works great:
 
 <pre><code>#!/usr/bin/env bash
 set -euo pipefail
