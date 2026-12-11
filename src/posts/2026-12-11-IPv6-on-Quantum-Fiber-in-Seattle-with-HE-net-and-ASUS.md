@@ -1,0 +1,125 @@
+---
+title: 'Getting Real IPv6 on Quantum Fiber in Seattle (2026) with HE.net and ASUS'
+layout: post
+---
+
+It is late 2026, I have symmetrical fiber in Seattle through **Quantum Fiber**, and I still don't have native IPv6.
+
+Quantum Fiber inherited CenturyLink's decade-old **6RD** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even now that **AT&T owns Quantum Fiber**, there is still no real timeline for native dual-stack IPv6 on the legacy Lumen/Quantum footprint.
+
+If you live in Seattle, use Quantum Fiber (with a **C6500XK SmartNID**), and run an **ASUS router** (in my case, a **ZenWiFi BT10** AiMesh setup), you don't have to wait. You can get a real, routable `/64` (or `/48`) of public IPv6 running in about 20 minutes using **[Hurricane Electric's free 6in4 tunnel broker](https://tunnelbroker.net/)**—which has a Seattle PoP right down the road.
+
+Here is the exact playbook that worked for me, including the gotchas.
+
+## Step 1: Put the C6500XK SmartNID into Transparent Bridge (VLAN 201)
+
+Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly inside IPv4). It will not work cleanly behind double-NAT—your ASUS router needs to hold the public IPv4 address directly on its WAN interface.
+
+1. Log into the C6500XK SmartNID (`https://192.168.0.1`).
+2. Go to **Advanced Setup &rarr; WAN Settings**.
+3. Set **ISP Protocol** to **Transparent Bridging** and **Transport Mode** to **Tagged - 201**.
+4. Apply and reboot the SmartNID.
+
+On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public Quantum Fiber IPv4 address.
+
+*Note: Once in Transparent Bridge mode, the C6500XK stops answering HTTP/HTTPS on the bridged port. If you ever need its UI back, you'll either plug into its other port or factory-reset it.*
+
+## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
+
+1. Sign up at [tunnelbroker.net](https://tunnelbroker.net/) and click **Create Regular Tunnel**.
+2. Enter your current public IPv4 address (your ASUS router must respond to ICMP ping on WAN during tunnel creation—temporarily enable **Respond Ping Request from WAN** under **Firewall &rarr; General** if needed).
+3. Pick the **Seattle, WA** tunnel server.
+4. Note the five values HE gives you:
+   - **Server IPv4 Address** (Remote Gateway)
+   - **Server IPv6 Address**
+   - **Client IPv6 Address**
+   - **Routed /64** (your LAN IPv6 prefix)
+   - **Tunnel ID** and **Update Key** (from the **Advanced** tab, for DDNS)
+
+## Step 3: Configure Static 6in4 on Your ASUS Router
+
+In the ASUS Web UI, go to **IPv6**:
+
+- **Connection type**: `Tunnel 6in4`
+- **Server IPv4 Address**: HE's Seattle Server IPv4
+- **Client IPv6 Address**: HE's Client IPv6 Address
+- **IPv6 Prefix Length**: `64`
+- **Server IPv6 Address**: HE's Server IPv6 Address
+- **Tunnel MTU**: **`1280`** (do not leave this at 1480/0—`1280` prevents Path-MTU blackholes on sites that drop ICMPv6 Packet Too Big)
+- **LAN IPv6 Prefix**: your HE **Routed /64**
+- **Enable Router Advertisement**: `Enable`
+- **Auto Configuration Setting**: `Stateless` (SLAAC)
+
+Click **Apply**. Within a few seconds, devices on your LAN should pick up `2001:470:...` addresses via SLAAC and pass `test-ipv6.com`.
+
+### Verify Your IPv6 Firewall Is On
+
+Because 6in4 has no built-in authentication, someone on a spoofable network can technically inject blind one-way protocol-41 packets toward your public IPv4. The defense is simple: **make sure your router's stateful IPv6 firewall is enabled** (**Firewall &rarr; General &rarr; Enable IPv6 Firewall**).
+
+If you have SSH enabled on your ASUS router, you can confirm `FORWARD` is default-`DROP`:
+
+<pre><code>ip6tables -L FORWARD -n -v | head -n 15</code></pre>
+
+You want to see `Chain FORWARD (policy DROP)` with `RELATED,ESTABLISHED` and `br0 -> v6tun0` allowed, plus `TCPMSS clamp to PMTU`. With that in place, unsolicited or spoofed inbound IPv6 packets are dropped before they ever touch your LAN.
+
+## Step 4: Keep HE.net Updated When Quantum Rotates Your IPv4
+
+Quantum Fiber hands out dynamic IPv4 leases via DHCP, and when your public IPv4 changes, your 6in4 tunnel will stop passing traffic until you tell HE.net your new endpoint IP.
+
+On any always-on Linux box on your LAN (a Raspberry Pi, homelab server, etc.), a tiny 5-minute systemd timer keeps it updated automatically:
+
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+source /etc/he-ddns.env   # HE_USER, HE_UPDATE_KEY, HE_TUNNEL_ID
+
+CURRENT_IP="$(curl -4 -fsS --max-time 10 https://api.ipify.org)"
+LAST_IP="$(cat /var/lib/he-ipv6-ddns/last_ip 2>/dev/null || true)"
+
+if [ "$CURRENT_IP" != "$LAST_IP" ]; then
+  RESP="$(curl -4 -fsS --max-time 10 \
+    "https://${HE_USER}:${HE_UPDATE_KEY}@ipv4.tunnelbroker.net/nic/update?hostname=${HE_TUNNEL_ID}")"
+  echo "HE.net DDNS update (${LAST_IP:-none} -> ${CURRENT_IP}): ${RESP}"
+  echo "$CURRENT_IP" > /var/lib/he-ipv6-ddns/last_ip
+fi</code></pre>
+
+Mine already caught a real Quantum Fiber IP rotation (`97.113.49.207 -> 97.113.51.127`) within minutes and updated the tunnel automatically without me lifting a finger.
+
+## Real-World Seattle Benchmarks
+
+Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 MB Cloudflare downloads):
+
+<table style="width: 100%; border-collapse: collapse; margin: 1.2em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid #ccc; text-align: left;">
+      <th style="padding: 8px;">Protocol</th>
+      <th style="padding: 8px;">Download Speed</th>
+      <th style="padding: 8px;">RTT to Cloudflare</th>
+      <th style="padding: 8px;">Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>IPv4 (Native Quantum Fiber)</strong></td>
+      <td style="padding: 8px;"><strong>534&ndash;612 Mbps</strong></td>
+      <td style="padding: 8px;">~9 ms</td>
+      <td style="padding: 8px;">Hardware NAT/FlowCache offloaded</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>IPv6 (HE.net 6in4, Seattle PoP)</strong></td>
+      <td style="padding: 8px;"><strong>279&ndash;325 Mbps</strong></td>
+      <td style="padding: 8px;">~33 ms</td>
+      <td style="padding: 8px;">Software encapsulation on router CPU, MTU 1280</td>
+    </tr>
+  </tbody>
+</table>
+
+Why is IPv6 roughly half the speed of IPv4? Three reasons: 6in4 encapsulation runs in software on the ASUS ARM CPU (bypassing Broadcom hardware FlowCache offload), MTU 1280 adds ~20% more packets per second, and packets take a small detour through HE's Seattle PoP. Even so, **~300 Mbps of rock-solid, globally routable IPv6** is more than enough for daily browsing, streaming, and homelab services.
+
+## Bonus: ASUS ZenWiFi BT10 Stability Tips
+
+While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran into two firmware quirks worth knowing if your AiMesh backhaul feels jittery:
+
+- **Disable MLO backhaul (`mld_enable=0`) and narrow 5 GHz from 160 MHz to 80 MHz**: Broadcom's MLO backhaul (`smarthaul`) was flapping and causing 90&ndash;175 ms latency spikes across nodes. Turning MLO off and locking 5 GHz to 80 MHz dropped my AiMesh RTT to a flat **5.3 ms** (`0%` loss).
+- **Turn off TrendMicro BWDPI completely**: Even with AiProtection off in the UI, `TM_EULA=1` and `bwdpi_db_enable=1` kept `tdts_udb` loaded and triggered kernel flowcache oopses on WAN bounces. Disabling those cleared it up completely.
+
+It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until Quantum Fiber finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS** is fast, free, and rock solid.
