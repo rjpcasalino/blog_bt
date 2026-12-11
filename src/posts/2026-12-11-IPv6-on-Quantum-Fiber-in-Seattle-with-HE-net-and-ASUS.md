@@ -37,7 +37,7 @@ Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly in
 
 On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public Quantum Fiber IPv4 address.
 
-*Note: Once in Transparent Bridge mode, the C6500XK stops answering HTTP/HTTPS on the bridged port. If you ever need its UI back, you'll either plug into its other port or factory-reset it. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
+*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to Quantum Fiber and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
 
 ## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
 
@@ -152,7 +152,55 @@ While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran i
 After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rotated our public IPv4 each time), I made two resilience upgrades so the rest of the household never notices a fiber hiccup:
 
 1. **Moved off the C6500XK's 10G port to its 1G port** (zero link drops since) and enabled built-in **`WWW.TUNNELBROKER.NET` DDNS** on the ZenWiFi BT10 so HE.net IPv6 heals within 1&ndash;2 seconds of any IPv4 swap.
-2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup Comcast gateway wasn't an option. Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—temporarily a Raspberry Pi 3B (`rex`), and now a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode joined to our backup Comcast Wi-Fi and plugged into **LAN 1** with a 1-foot patch cable.
+2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup Comcast gateway wasn't an option. Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with a **MediaTek `mt7921u` Wi-Fi 6 USB dongle** (NATing `eth0` out to our backup Comcast Wi-Fi via `NetworkManager` + `dnsmasq`), and now upgrading to a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1** with a 1-foot patch cable.
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
+  <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/pi3b.jpg" alt="Raspberry Pi 3 Model B running NixOS" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Raspberry Pi 3 Model B (<code>rex</code>) running headless NixOS as a temporary Wi-Fi-to-Ethernet NAT failover bridge (100 Mbps <code>eth0</code>).</em></p>
+  </div>
+  <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/mt7921u-dongle.jpg" alt="MediaTek MT7921U Wi-Fi 6 USB adapter" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>EDUP EP-AX1672 (AX3000M / MediaTek <code>mt7921u</code>) Wi-Fi 6E USB 3.0 dongle used on <code>rex</code> to join the backup Comcast SSID over Linux mainline <code>mt7921u</code> drivers.</em></p>
+  </div>
+</div>
+
+<table style="width: 100%; border-collapse: collapse; margin: 1.2em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid #ccc; text-align: left;">
+      <th style="padding: 8px;">Dimension</th>
+      <th style="padding: 8px;">Current: Pi 3B (<code>rex</code>) + EDUP USB</th>
+      <th style="padding: 8px;">Incoming: GL.iNet Beryl AX (<code>GL-MT3000</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>Ethernet to ASUS WAN 1</strong></td>
+      <td style="padding: 8px;">100 Mbps Fast Ethernet (bottleneck)</td>
+      <td style="padding: 8px;"><strong>1 Gbps / 2.5 Gbps</strong> (10&times; faster)</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>Wi-Fi Uplink to Backup ISP</strong></td>
+      <td style="padding: 8px;">2.4 GHz (<code>-68 dBm</code>, ~58 Mbps link) via USB dongle</td>
+      <td style="padding: 8px;"><strong>Built-in Wi-Fi 6 + external flip-up antennas</strong> (stronger 5 GHz pull)</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>Storage / Power-Loss Safety</strong></td>
+      <td style="padding: 8px;">microSD card (can corrupt on hard power loss)</td>
+      <td style="padding: 8px;"><strong>Internal flash</strong> (appliance-grade, safe to unplug)</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>OS &amp; Management</strong></td>
+      <td style="padding: 8px;">Headless NixOS + NetworkManager + <code>dnsmasq</code> NAT</td>
+      <td style="padding: 8px;"><strong>OpenWrt</strong> with 1-click Repeater web UI</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>Footprint</strong></td>
+      <td style="padding: 8px;">Pi 3B + protruding USB dongle + micro-USB power</td>
+      <td style="padding: 8px;"><strong>Smaller single USB-C box</strong> (~5W)</td>
+    </tr>
+  </tbody>
+</table>
 
 In normal operation, 100% of household traffic rides Quantum Fiber + HE.net IPv6. If Quantum Fiber ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port—and fails right back once fiber returns.
 
