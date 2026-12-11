@@ -1,20 +1,25 @@
 ---
-title: 'Getting Real IPv6 on Quantum Fiber in Seattle (2026) with HE.net and ASUS'
+title: 'Getting Real IPv6 on AT&T Fiber in Seattle (2026) with HE.net and ASUS'
 layout: post
 ---
 
-It is late 2026, I have symmetrical fiber in Seattle through **Quantum Fiber**, and I still don't have native IPv6.
+It is late 2026, I have symmetrical fiber in Seattle through **AT&amp;T** (formerly Quantum Fiber), and I still don't have native IPv6.
 
-Quantum Fiber inherited CenturyLink's decade-old **6RD** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even now that **AT&T owns Quantum Fiber**, there is still no real timeline for native dual-stack IPv6 on the legacy Lumen/Quantum footprint.
+This footprint inherited CenturyLink's decade-old **6RD** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even under AT&amp;T—the company that once owned **Bell Labs**—there is still no real timeline for native dual-stack IPv6 here.
 
-If you live in Seattle, use Quantum Fiber (with a **C6500XK SmartNID**), and run an **ASUS router** (in my case, a **ZenWiFi BT10** AiMesh setup), you don't have to wait. You can get a real, routable `/64` (or `/48`) of public IPv6 running in about 20 minutes using **[Hurricane Electric's free 6in4 tunnel broker](https://tunnelbroker.net/)**—which has a Seattle PoP right down the road.
+<div style="text-align: center; margin: 1.5em 0;">
+  <img class="zoomable" src="/static/imgs/att-80s-logo.jpg" alt="1983 AT&T 12-bar Saul Bass logo" style="max-width: 340px; width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 14px 20px; border: 1px solid var(--border-color); cursor: zoom-in;">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>1947: the transistor. 1969: Unix &amp; C. 2026: Seattle fiber still waiting on native IPv6.</em></p>
+</div>
+
+If you live in Seattle, use AT&amp;T's legacy fiber footprint (with a **C6500XK SmartNID**), and run an **ASUS router** (in my case, a **ZenWiFi BT10** AiMesh setup), you don't have to wait. You can get a real, routable `/64` (or `/48`) of public IPv6 running in about 20 minutes using **[Hurricane Electric's free 6in4 tunnel broker](https://tunnelbroker.net/)**—which has a Seattle PoP right down the road.
 
 Here is the exact playbook that worked for me, including the gotchas.
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="Quantum Fiber C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
-    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Quantum Fiber C6500XK SmartNID (Transparent Bridge, VLAN 201, 1G port).</em></p>
+    <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>C6500XK SmartNID (Transparent Bridge, VLAN 201, 1G port).</em></p>
   </div>
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/zenwifi-bt10.jpg" alt="ASUS ZenWiFi BT10" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
@@ -35,9 +40,9 @@ Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly in
 3. Set **ISP Protocol** to **Transparent Bridging** and **Transport Mode** to **Tagged - 201**.
 4. Apply and reboot the SmartNID.
 
-On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public Quantum Fiber IPv4 address.
+On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public AT&T IPv4 address.
 
-*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to Quantum Fiber and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
+*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
 
 ## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
 
@@ -77,9 +82,9 @@ If you have SSH enabled on your ASUS router, you can confirm `FORWARD` is defaul
 
 You want to see `Chain FORWARD (policy DROP)` with `RELATED,ESTABLISHED` and `br0 -> v6tun0` allowed, plus `TCPMSS clamp to PMTU`. With that in place, unsolicited or spoofed inbound IPv6 packets are dropped before they ever touch your LAN.
 
-## Step 4: Keep HE.net Updated When Quantum Rotates Your IPv4
+## Step 4: Keep HE.net Updated When AT&T Rotates Your IPv4
 
-Quantum Fiber hands out dynamic IPv4 leases via DHCP, and when your public IPv4 changes, your 6in4 tunnel will stop passing traffic until you tell HE.net your new endpoint IP.
+AT&T hands out dynamic IPv4 leases via DHCP, and when your public IPv4 changes, your 6in4 tunnel will stop passing traffic until you tell HE.net your new endpoint IP.
 
 ### Option A (Easiest &amp; Fastest): Built-In ASUS DDNS
 
@@ -107,7 +112,7 @@ if [ "$CURRENT_IP" != "$LAST_IP" ]; then
   echo "$CURRENT_IP" > /var/lib/he-ipv6-ddns/last_ip
 fi</code></pre>
 
-Mine already caught a real Quantum Fiber IP rotation (`97.113.49.207 -> 97.113.51.127`) within minutes and updated the tunnel automatically without me lifting a finger.
+Mine already caught a real AT&T IP rotation (`97.113.49.207 -> 97.113.51.127`) within minutes and updated the tunnel automatically without me lifting a finger.
 
 ## Real-World Seattle Benchmarks
 
@@ -124,7 +129,7 @@ Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 M
   </thead>
   <tbody>
     <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>IPv4 (Native Quantum Fiber)</strong></td>
+      <td style="padding: 8px;"><strong>IPv4 (Native AT&T)</strong></td>
       <td style="padding: 8px;"><strong>534&ndash;612 Mbps</strong></td>
       <td style="padding: 8px;">~9 ms</td>
       <td style="padding: 8px;">Hardware NAT/FlowCache offloaded</td>
@@ -202,6 +207,6 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
   </tbody>
 </table>
 
-In normal operation, 100% of household traffic rides Quantum Fiber + HE.net IPv6. If Quantum Fiber ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port—and fails right back once fiber returns.
+In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port—and fails right back once fiber returns.
 
-It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until Quantum Fiber finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is fast, free, and rock solid.
+It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is fast, free, and rock solid.
