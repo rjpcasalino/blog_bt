@@ -1,16 +1,20 @@
 [% header = "partials/header.tmpl" %]
 [% footer = "partials/footer.tmpl" %]
 [% INCLUDE $header %]
-<div class="container">
+<div class="container" id="top">
 	<div class="column">
-		<a href="/"><img style="margin-top: 1em;" src="https://www.w3.org/Icons/back.gif" alt="top back button to main index"/></a>
+		<nav class="post-nav" aria-label="Post navigation" style="margin-top: 1.5rem; margin-bottom: 1rem;">
+			<a href="/">&larr; All posts</a>
+		</nav>
 		<h3>[% title %]</h3>
 		    <div>
 		    [% FOREACH part IN body %]
 			[% part %]
 		    [% END %]
 		    </div>
+		<nav class="post-nav" aria-label="Post bottom navigation" style="margin-top: 2.5rem; margin-bottom: 1.5rem;">
+			<a href="/">&larr; All posts</a> &middot; <a href="#top">Top &uarr;</a>
+		</nav>
 	</div>
-	<a href="/"><img style="margin-bottom: 1em;" src="https://www.w3.org/Icons/index.gif" alt="bottom button to main index"></a>
 </div>
 [% INCLUDE $footer %]
