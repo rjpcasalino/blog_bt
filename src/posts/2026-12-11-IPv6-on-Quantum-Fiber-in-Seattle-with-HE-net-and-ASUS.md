@@ -11,6 +11,21 @@ If you live in Seattle, use Quantum Fiber (with a **C6500XK SmartNID**), and run
 
 Here is the exact playbook that worked for me, including the gotchas.
 
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="Quantum Fiber C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Quantum Fiber C6500XK SmartNID (Transparent Bridge, VLAN 201, 1G port).</em></p>
+  </div>
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/zenwifi-bt10.jpg" alt="ASUS ZenWiFi BT10" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>ASUS ZenWiFi BT10 (HE.net 6in4 tunnel + Dual-WAN Fail Over).</em></p>
+  </div>
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/beryl-ax.jpg" alt="GL.iNet Beryl AX (GL-MT3000)" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>GL.iNet Beryl AX (GL-MT3000) wireless Dual-WAN failover bridge.</em></p>
+  </div>
+</div>
+
 ## Step 1: Put the C6500XK SmartNID into Transparent Bridge (VLAN 201)
 
 Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly inside IPv4). It will not work cleanly behind double-NAT—your ASUS router needs to hold the public IPv4 address directly on its WAN interface.
@@ -132,4 +147,13 @@ While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran i
 - **Disable MLO backhaul (`mld_enable=0`) and narrow 5 GHz from 160 MHz to 80 MHz**: Broadcom's MLO backhaul (`smarthaul`) was flapping and causing 90&ndash;175 ms latency spikes across nodes. Turning MLO off and locking 5 GHz to 80 MHz dropped my AiMesh RTT to a flat **5.3 ms** (`0%` loss).
 - **Turn off TrendMicro BWDPI completely**: Even with AiProtection off in the UI, `TM_EULA=1` and `bwdpi_db_enable=1` kept `tdts_udb` loaded and triggered kernel flowcache oopses on WAN bounces. Disabling those cleared it up completely.
 
-It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until Quantum Fiber finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS** is fast, free, and rock solid.
+## Update: Wireless Dual-WAN Failover (No Extra Ethernet Run Required)
+
+After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rotated our public IPv4 each time), I made two resilience upgrades so the rest of the household never notices a fiber hiccup:
+
+1. **Moved off the C6500XK's 10G port to its 1G port** (zero link drops since) and enabled built-in **`WWW.TUNNELBROKER.NET` DDNS** on the ZenWiFi BT10 so HE.net IPv6 heals within 1&ndash;2 seconds of any IPv4 swap.
+2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup Comcast gateway wasn't an option. Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—temporarily a Raspberry Pi 3B (`rex`), and now a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode joined to our backup Comcast Wi-Fi and plugged into **LAN 1** with a 1-foot patch cable.
+
+In normal operation, 100% of household traffic rides Quantum Fiber + HE.net IPv6. If Quantum Fiber ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port—and fails right back once fiber returns.
+
+It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until Quantum Fiber finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is fast, free, and rock solid.
