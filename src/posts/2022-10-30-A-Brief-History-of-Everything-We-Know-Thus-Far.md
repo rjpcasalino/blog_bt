@@ -103,7 +103,7 @@ Light, light on the brain. Here's what Hawking has to say:
 > [V]isible light consists of fluctuations, or waves, in the electromagnetic field. The wavelength (or distance from one wave crest to the next) of light is extremely small, ranging from four to seven ten millionths of a meter. The different wavelengths of light are what the human eye sees as different colors, with the longest wavelengths appearing at the red end of the spectrum and the shortest wavelengths at the blue end. (p. 40, _My Worn Paperback of BHT_)
 
 <a target="_blank" href="/static/imgs/redshift-blueshift.jpg">
-<img src="/static/imgs/redshift-blueshift.jpg">
+<img src="/static/imgs/redshift-blueshift.jpg" loading="lazy" decoding="async">
 </a>
 
 This leads us to Heisenberg's uncertainty principle. I hear clocks ticking far off and away and they're floating too and I see the past, present, and future as I've never seen them before. Redshifted one second, blueshifted the next. Just riding the waves here as best as one can. Imagine if Moe Berg actually shot Heisenberg.
@@ -163,7 +163,7 @@ Freud (or his translators) loved the word "elucidate" and its derivatives. Eisel
 
 One wonders if Knoll felt that way standing the arctic island of Spitsbergen? To ascertain or discern the magic of Spitsbergen one needs a microscope, one must turn the eye back toward Gaia and look real hard. Microfossils embedded in ancient limestone, 750-800 Million years old. Spitsbergen sounds like a wonderful place. Perhaps we'll visit someday and see the [Svalbard Global Seed Vault](https://en.wikipedia.org/wiki/Svalbard_Global_Seed_Vault). Looking into your microscope and maybe you'll see much blue-green algae, otherwise known as "Cyanobacteria" which you can see here courtesy of Wikipedia:
 
-<audio controls loop>
+<audio controls loop preload="none">
   <source src="/static/outfoxing.mp3" type="audio/mp3" />
 </audio>
 <center>
@@ -206,7 +206,7 @@ You can probably get all the Gould you'd ever need at [Wikiquote](https://en.wik
 
 > God does not play dice
 
-<a href="https://en.wikipedia.org/wiki/Sirius"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Star-sizes.jpg"></a>
+<a href="https://en.wikipedia.org/wiki/Sirius"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Star-sizes.jpg" loading="lazy" decoding="async"></a>
 
 > It took many million years to develop you from a jelly-fish to a terrestrain biped. Your biological aberration, in the form of rigidity, has lasted only six thousand years. It will take a hundred or five hundred or maybe five thousand years before you rediscover nature in you, before you find the jelly-fish in yourself again. (p. 41, _Listen, Little Man_)
 

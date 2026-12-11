@@ -77,7 +77,7 @@ One will likely encounter a message about IDPROM contents being invalid during t
 <figcaption>NVRAM chip tucked behind the PSU on the Ultra 30</figcaption>
 </figure>
 
-<img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Little_Nemo_1906-02-11.jpg"/>
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Little_Nemo_1906-02-11.jpg"/ loading="lazy" decoding="async">
 <small>_this post was originally titled 'Nemo in Network Dreamland'_</small>
 
 Once the chip has been replaced and the machine booted, one should connect either via VGA and keyboard or serial console. If connecting via the latter, one will need a null modem cable or adapter both of which can be found at DigiKey or Amazon. You might want to have a [gender changer](https://en.wikipedia.org/wiki/Gender_changer) handy as well.

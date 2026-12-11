@@ -8,7 +8,7 @@ It is late 2026, I have symmetrical fiber in Seattle through **AT&amp;T** (forme
 This footprint inherited CenturyLink's decade-old **6RD** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even under AT&amp;T—the company that once owned **Bell Labs**—there is still no real timeline for native dual-stack IPv6 here.
 
 <div style="text-align: center; margin: 1.5em 0;">
-  <img class="zoomable" src="/static/imgs/att-80s-logo.jpg" alt="1983 AT&T 12-bar Saul Bass logo" style="max-width: 340px; width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 14px 20px; border: 1px solid var(--border-color); cursor: zoom-in;">
+  <img class="zoomable" src="/static/imgs/att-80s-logo.jpg" alt="1983 AT&T 12-bar Saul Bass logo" style="max-width: 340px; width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 14px 20px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
   <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>1947: the transistor. 1969: Unix &amp; C. 2026: Seattle fiber still waiting on native IPv6.</em></p>
 </div>
 
@@ -18,15 +18,15 @@ Here is the exact playbook that worked for me, including the gotchas.
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>C6500XK SmartNID (Transparent Bridge, VLAN 201, 1G port).</em></p>
   </div>
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/zenwifi-bt10.jpg" alt="ASUS ZenWiFi BT10" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <img class="zoomable" src="/static/imgs/zenwifi-bt10.jpg" alt="ASUS ZenWiFi BT10" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>ASUS ZenWiFi BT10 (HE.net 6in4 tunnel + Dual-WAN Fail Over).</em></p>
   </div>
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/beryl-ax.jpg" alt="GL.iNet Beryl AX (GL-MT3000)" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <img class="zoomable" src="/static/imgs/beryl-ax.jpg" alt="GL.iNet Beryl AX (GL-MT3000)" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>GL.iNet Beryl AX (GL-MT3000) wireless Dual-WAN failover bridge.</em></p>
   </div>
 </div>
@@ -161,11 +161,11 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/pi3b.jpg" alt="Raspberry Pi 3 Model B running NixOS" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <img class="zoomable" src="/static/imgs/pi3b.jpg" alt="Raspberry Pi 3 Model B running NixOS" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Raspberry Pi 3 Model B (<code>rex</code>) running headless NixOS as a temporary Wi-Fi-to-Ethernet NAT failover bridge (100 Mbps <code>eth0</code>).</em></p>
   </div>
   <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
-    <img class="zoomable" src="/static/imgs/mt7921u-dongle.jpg" alt="MediaTek MT7921U Wi-Fi 6 USB adapter" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;">
+    <img class="zoomable" src="/static/imgs/mt7921u-dongle.jpg" alt="MediaTek MT7921U Wi-Fi 6 USB adapter" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>EDUP EP-AX1672 (AX3000M / MediaTek <code>mt7921u</code>) Wi-Fi 6E USB 3.0 dongle used on <code>rex</code> to join the backup Comcast SSID over Linux mainline <code>mt7921u</code> drivers.</em></p>
   </div>
 </div>

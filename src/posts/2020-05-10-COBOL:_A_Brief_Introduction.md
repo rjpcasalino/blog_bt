@@ -21,7 +21,7 @@ _Suggested listening_
 <br>
 <audio
 controls
-src="/static/Fanfare.mp3">
+src="/static/Fanfare.mp3" preload="none">
     Your browser does not support the
     <code>audio</code> element.
 </audio>
@@ -135,7 +135,7 @@ Sometimes you'll see levels incremented by 3 or 5. It's programmer preference. I
 
 The figure below illustrates:
 
-<img id="levels" src="https://www.ibm.com/support/knowledgecenter/SS6SG3_4.2.0/com.ibm.entcobol.doc_4.2/PGandLR/images/igyl1015.gif"/>
+<img id="levels" src="https://www.ibm.com/support/knowledgecenter/SS6SG3_4.2.0/com.ibm.entcobol.doc_4.2/PGandLR/images/igyl1015.gif"/ loading="lazy" decoding="async">
 
 66, 77, 88 are special level values:
 
