@@ -3,7 +3,36 @@
 [% INCLUDE $header %]
 <div class="container">
 	<div class="column">
-		<h1> [% title %]</h1>
+		<h1 id="masthead-title">[% title %]</h1>
+		<script>
+		(function() {
+		  var fonts = [
+		    { family: "'Bungee Shade', cursive", size: "4.6rem" },
+		    { family: "'Press Start 2P', monospace", size: "3.0rem" },
+		    { family: "'Creepster', cursive", size: "5.4rem" },
+		    { family: "'Rubik Glitch', cursive", size: "4.8rem" },
+		    { family: "'Monoton', cursive", size: "4.6rem" },
+		    { family: "'Permanent Marker', cursive", size: "4.8rem" },
+		    { family: "'Pacifico', cursive", size: "5.0rem" },
+		    { family: "'Lobster', cursive", size: "5.2rem" },
+		    { family: "'Silkscreen', monospace", size: "3.8rem" },
+		    { family: "'Bangers', cursive", size: "5.6rem" },
+		    { family: "'UnifrakturMaguntia', serif", size: "5.4rem" },
+		    { family: "'VT323', monospace", size: "6.0rem" }
+		  ];
+		  var last = -1;
+		  try { last = parseInt(sessionStorage.getItem("bt_masthead_font"), 10); } catch (e) {}
+		  var idx = Math.floor(Math.random() * fonts.length);
+		  if (fonts.length > 1 && idx === last) idx = (idx + 1) % fonts.length;
+		  try { sessionStorage.setItem("bt_masthead_font", String(idx)); } catch (e) {}
+		  var el = document.getElementById("masthead-title");
+		  if (el) {
+		    el.style.fontFamily = fonts[idx].family;
+		    el.style.fontSize = fonts[idx].size;
+		    el.style.lineHeight = "1.2";
+		  }
+		})();
+		</script>
 		<div class="masthead-wrap">
 		  <img id="masthead" src="static/imgs/bored.jpg" alt="blog.rjpc.net masthead">
 		</div>
