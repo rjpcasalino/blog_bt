@@ -52,8 +52,10 @@
 			[% part %]
 		    [% END %]
 
+			[% months = { '01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => 'May', '06' => 'Jun', '07' => 'Jul', '08' => 'Aug', '09' => 'Sep', '10' => 'Oct', '11' => 'Nov', '12' => 'Dec' } %]
 			[% FOREACH c = collections.posts.sort.reverse %]
-    			<p><a href="posts/[% c %]">[% c.replace('^\d{4}-\d{2}-\d{2}-|\.html$', '').replace('(-|_)', ' ') %]</a></p>
+    			[% y = c.replace('^(\d{4})-(\d{2})-(\d{2})-.*$', '$1'); m = c.replace('^(\d{4})-(\d{2})-(\d{2})-.*$', '$2') %]
+    			<p><em style="color: #888; font-size: 0.9em; margin-right: 0.6em;">[% months.$m %] [% y %]</em><a href="posts/[% c %]">[% c.replace('^\d{4}-\d{2}-\d{2}-|\.html$', '').replace('(-|_)', ' ') %]</a></p>
 			[% END %]
 
 		</div>
