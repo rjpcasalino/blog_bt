@@ -9,7 +9,7 @@ I read Andrew Yang's *The War on Normal People: The Truth About America's Disapp
 
 > "You might have seen some of the stories about financial insecurity in the United States. A Bankrate survey in 2017 found that 59 percent of Americans don’t have the savings to pay an unexpected expense of $500 and would need to put it on a credit card, ask for help, or cut back for several months to manage it. A similar Federal Reserve report in 2015 said that 75 percent of Americans could not pay a $400 emergency expense out of their checking or savings accounts."
 
-> "Voltaire wrote that “Work keeps at bay three great evils: boredom, vice, and need."
+> "Voltaire wrote that “Work keeps at bay three great evils: boredom, vice, and need.”"
 
 > "The real test is 'Will there be millions of new jobs for middle-aged people with low skills and levels of education near the places they currently reside?'" 
 
@@ -29,13 +29,13 @@ I read Andrew Yang's *The War on Normal People: The Truth About America's Disapp
 
 > "The fund for disability insurance recently ran out and was combined with the greater Social Security fund, which is itself scheduled to run out of money in 2034."
 
-> 'inferior good'—the poorer you are, the more of it you consume."
+> "'inferior good'—the poorer you are, the more of it you consume."
 
 > "Sam Altman, the head of the technology firm Y Combinator, is giving 100 households in Oakland approximately $1,000 to $2,000 per month for about a year to measure the impacts on recipients. The goal is to roll out a larger five-year trial afterward."
 
 > "We should recognize that the majority of high school students will not go to college, and that their ability to function should be independent of further education. Grit, persistence, adaptability, financial literacy, interview skills, human relationships, conversation, communication, managing technology, navigating conflicts, preparing healthy food, physical fitness, resilience, self-regulation, time management, basic psychology and mental health practices, arts, and music—all of these would help students and also make school seem much more relevant. Our fixation on college readiness leads our high school curricula toward purely academic subjects and away from life skills."
 
-> "11.4 million single mothers raising 17.2 million children in the United States, 40 percent of whom live in poverty. Single mothers make up more than 82 percent of single parents, and 40 percent of them work in low-wage jobs[.]"
+> "11.4 million single mothers raising 17.2 million children in the United States, 40 percent of whom live in poverty. Single mothers make up more than 82 percent of single parents, and 40 percent of them work in low-wage jobs."
 
 > "Only 6 percent of American high school students were enrolled in a vocational course of study in 2013, compared to 42 percent in the United Kingdom, 59 percent in Germany, and 67 percent in the Netherlands."
 
