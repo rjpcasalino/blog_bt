@@ -20,17 +20,23 @@
 		    { family: "'UnifrakturMaguntia', serif", size: "5.4rem" },
 		    { family: "'VT323', monospace", size: "6.0rem" }
 		  ];
-		  var last = -1;
-		  try { last = parseInt(sessionStorage.getItem("bt_masthead_font"), 10); } catch (e) {}
-		  var idx = Math.floor(Math.random() * fonts.length);
-		  if (fonts.length > 1 && idx === last) idx = (idx + 1) % fonts.length;
-		  try { sessionStorage.setItem("bt_masthead_font", String(idx)); } catch (e) {}
-		  var el = document.getElementById("masthead-title");
-		  if (el) {
-		    el.style.fontFamily = fonts[idx].family;
-		    el.style.fontSize = fonts[idx].size;
-		    el.style.lineHeight = "1.2";
+		  function pickFont() {
+		    var last = -1;
+		    try { last = parseInt(sessionStorage.getItem("bt_masthead_font"), 10); } catch (e) {}
+		    var idx = Math.floor(Math.random() * fonts.length);
+		    if (fonts.length > 1 && idx === last) idx = (idx + 1) % fonts.length;
+		    try { sessionStorage.setItem("bt_masthead_font", String(idx)); } catch (e) {}
+		    var el = document.getElementById("masthead-title");
+		    if (el) {
+		      el.style.fontFamily = fonts[idx].family;
+		      el.style.fontSize = fonts[idx].size;
+		      el.style.lineHeight = "1.2";
+		    }
 		  }
+		  pickFont();
+		  window.addEventListener("pageshow", function(e) {
+		    if (e.persisted) pickFont();
+		  });
 		})();
 		</script>
 		<div class="masthead-wrap">
