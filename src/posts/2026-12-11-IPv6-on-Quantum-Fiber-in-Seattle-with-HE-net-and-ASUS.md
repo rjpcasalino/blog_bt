@@ -157,7 +157,7 @@ While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran i
 After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rotated our public IPv4 each time), I made two resilience upgrades so the rest of the household never notices a fiber hiccup:
 
 1. **Moved off the C6500XK's 10G port to its 1G port** (zero link drops since) and enabled built-in **`WWW.TUNNELBROKER.NET` DDNS** on the ZenWiFi BT10 so HE.net IPv6 heals within 1&ndash;2 seconds of any IPv4 swap.
-2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup **Comcast Xfinity NOW** gateway (their cheapest $30/mo prepaid 100 Mbps tier, running on the included **ARRIS TG1682G / XB3** DOCSIS 3.0 gateway—Xfinity NOW no longer lets you bring your own hardware, or at least stopped honoring BYOH activations) wasn't an option—and yes, there is a certain irony in failing over from AT&amp;T Fiber to Xfinity/Comcast, which itself absorbed AT&amp;T Broadband back in 2002 (all roads still lead back to Ma Bell). Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with a **MediaTek `mt7921u` Wi-Fi 6 USB dongle** (NATing `eth0` out to our backup Xfinity NOW Wi-Fi via `NetworkManager` + `dnsmasq`), and now upgrading to a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1** with a 1-foot patch cable.
+2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup **Comcast Xfinity NOW** gateway (their cheapest $30/mo prepaid 100 Mbps tier, running on the included **ARRIS TG1682G / XB3** DOCSIS 3.0 gateway—Xfinity NOW no longer lets you bring your own hardware, or at least stopped honoring BYOH activations) wasn't an option—and yes, there is a certain irony in failing over from AT&amp;T Fiber to Xfinity/Comcast, which itself absorbed AT&amp;T Broadband back in 2002 (all roads still lead back to Ma Bell). Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with an **EDUP `mt7921u` Wi-Fi 6E USB dongle** (`NetworkManager` + `dnsmasq`), and now **live on a dedicated [GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1 (`eth1`, `1000 Mbps Full`)** with a 1-foot patch cable.
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
@@ -178,35 +178,30 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
   <thead>
     <tr style="border-bottom: 2px solid #ccc; text-align: left;">
       <th style="padding: 8px;">Dimension</th>
-      <th style="padding: 8px;">Current: Pi 3B (<code>rex</code>) + EDUP USB</th>
-      <th style="padding: 8px;">Incoming: GL.iNet Beryl AX (<code>GL-MT3000</code>)</th>
+      <th style="padding: 8px;">Before: Pi 3B (<code>rex</code>) + EDUP USB</th>
+      <th style="padding: 8px;">Now Live: GL.iNet Beryl AX (<code>GL-MT3000</code>)</th>
     </tr>
   </thead>
   <tbody>
     <tr style="border-bottom: 1px solid #eee;">
       <td style="padding: 8px;"><strong>Ethernet to ASUS WAN 1</strong></td>
-      <td style="padding: 8px;">100 Mbps Fast Ethernet (bottleneck)</td>
-      <td style="padding: 8px;"><strong>1 Gbps / 2.5 Gbps</strong> (10&times; faster)</td>
+      <td style="padding: 8px;">100 Mbps Fast Ethernet</td>
+      <td style="padding: 8px;"><strong>1000 Mbps Full</strong> (10&times; faster)</td>
     </tr>
     <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>Wi-Fi Uplink to Backup ISP</strong></td>
-      <td style="padding: 8px;">2.4 GHz (<code>-68 dBm</code>, ~58 Mbps link) via USB dongle</td>
-      <td style="padding: 8px;"><strong>Built-in Wi-Fi 6 + external flip-up antennas</strong> (stronger 5 GHz pull)</td>
+      <td style="padding: 8px;"><strong>Measured Speed (Open Air 5 GHz)</strong></td>
+      <td style="padding: 8px;">12.4 Mbps IPv4 / 9.9 Mbps IPv6</td>
+      <td style="padding: 8px;"><strong>93.7 Mbps IPv4 / 22.1 Mbps IPv6</strong> (saturates Xfinity NOW)</td>
     </tr>
     <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>Storage / Power-Loss Safety</strong></td>
-      <td style="padding: 8px;">microSD card (can corrupt on hard power loss)</td>
-      <td style="padding: 8px;"><strong>Internal flash</strong> (appliance-grade, safe to unplug)</td>
+      <td style="padding: 8px;"><strong>Final Spot Next to Router</strong></td>
+      <td style="padding: 8px;">2.4 GHz (<code>-68 dBm</code>, 12.4 Mbps)</td>
+      <td style="padding: 8px;">Locked to <strong>2.4 GHz</strong> (<code>-69 dBm</code>, <strong>30.5 Mbps</strong> — virtually tied with 5 GHz's 31.8 Mbps at <code>-81 dBm</code>, with 12 dB more signal margin)</td>
     </tr>
     <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>OS &amp; Management</strong></td>
-      <td style="padding: 8px;">Headless NixOS + NetworkManager + <code>dnsmasq</code> NAT</td>
-      <td style="padding: 8px;"><strong>OpenWrt</strong> with 1-click Repeater web UI</td>
-    </tr>
-    <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>Footprint</strong></td>
-      <td style="padding: 8px;">Pi 3B + protruding USB dongle + micro-USB power</td>
-      <td style="padding: 8px;"><strong>Smaller single USB-C box</strong> (~5W)</td>
+      <td style="padding: 8px;"><strong>Tuning &amp; Offload</strong></td>
+      <td style="padding: 8px;">Headless NixOS + <code>dnsmasq</code> NAT (microSD)</td>
+      <td style="padding: 8px;"><strong>OpenWrt</strong> on internal flash, broadcast SSIDs off, <code>glipv6</code> (<code>nat6</code>), <strong>MT7981 hardware flow offloading</strong></td>
     </tr>
   </tbody>
 </table>
