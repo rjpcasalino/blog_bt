@@ -157,16 +157,20 @@ While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran i
 After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rotated our public IPv4 each time), I made two resilience upgrades so the rest of the household never notices a fiber hiccup:
 
 1. **Moved off the C6500XK's 10G port to its 1G port** (zero link drops since) and enabled built-in **`WWW.TUNNELBROKER.NET` DDNS** on the ZenWiFi BT10 so HE.net IPv6 heals within 1&ndash;2 seconds of any IPv4 swap.
-2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup Comcast gateway wasn't an option. Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with a **MediaTek `mt7921u` Wi-Fi 6 USB dongle** (NATing `eth0` out to our backup Comcast Wi-Fi via `NetworkManager` + `dnsmasq`), and now upgrading to a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1** with a 1-foot patch cable.
+2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup **Comcast Xfinity NOW** gateway (their cheapest $30/mo prepaid 100 Mbps tier, running on the included **ARRIS TG1682G / XB3** DOCSIS 3.0 gateway—Xfinity NOW no longer lets you bring your own hardware, or at least stopped honoring BYOH activations) wasn't an option—and yes, there is a certain irony in failing over from AT&amp;T Fiber to Xfinity/Comcast, which itself absorbed AT&amp;T Broadband back in 2002 (all roads still lead back to Ma Bell). Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with a **MediaTek `mt7921u` Wi-Fi 6 USB dongle** (NATing `eth0` out to our backup Xfinity NOW Wi-Fi via `NetworkManager` + `dnsmasq`), and now upgrading to a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1** with a 1-foot patch cable.
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
-  <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/xfinity-xb3.jpg" alt="ARRIS TG1682G Xfinity XB3 Gateway" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>ARRIS TG1682G (Xfinity XB3) DOCSIS 3.0 gateway included with the $30/mo Xfinity NOW prepaid backup tier.</em></p>
+  </div>
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/pi3b.jpg" alt="Raspberry Pi 3 Model B running NixOS" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
     <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>Raspberry Pi 3 Model B (<code>rex</code>) running headless NixOS as a temporary Wi-Fi-to-Ethernet NAT failover bridge (100 Mbps <code>eth0</code>).</em></p>
   </div>
-  <div style="flex: 1 1 240px; max-width: 46%; text-align: center;">
+  <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/mt7921u-dongle.jpg" alt="MediaTek MT7921U Wi-Fi 6 USB adapter" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
-    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>EDUP EP-AX1672 (AX3000M / MediaTek <code>mt7921u</code>) Wi-Fi 6E USB 3.0 dongle used on <code>rex</code> to join the backup Comcast SSID over Linux mainline <code>mt7921u</code> drivers.</em></p>
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>EDUP EP-AX1672 (AX3000M / MediaTek <code>mt7921u</code>) Wi-Fi 6E USB 3.0 dongle used on <code>rex</code> to join the backup Xfinity NOW SSID.</em></p>
   </div>
 </div>
 
@@ -207,6 +211,6 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
   </tbody>
 </table>
 
-In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port—and fails right back once fiber returns.
+In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port and thus NOW internet speeds which are crap but whatever!
 
-It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is fast, free, and rock solid.
+It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is half as fast and free... this all just means AT&T needs to get IPv6 native working soon! Please?
