@@ -135,7 +135,28 @@ Sometimes you'll see levels incremented by 3 or 5. It's programmer preference. I
 
 The figure below illustrates:
 
-<img id="levels" src="https://www.ibm.com/support/knowledgecenter/SS6SG3_4.2.0/com.ibm.entcobol.doc_4.2/PGandLR/images/igyl1015.gif"/ loading="lazy" decoding="async">
+<div id="levels" style="margin: 1.5em 0; text-align: center;">
+<svg viewBox="0 0 640 240" width="100%" style="max-width: 640px; height: auto; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;" role="img" aria-label="COBOL Data Division Level Number Hierarchy">
+  <style>.lbl{font:600 13px var(--font-mono,monospace);fill:var(--text-main)}.sub{font:400 11px var(--font-sans,sans-serif);fill:var(--text-muted)}.box{fill:var(--bg-color);stroke:var(--accent);stroke-width:1.5;rx:6}.ln{stroke:var(--text-muted);stroke-width:1.5;fill:none}</style>
+  <rect class="box" x="20" y="18" width="210" height="40"/>
+  <text class="lbl" x="34" y="38">01 EMPLOYEE-RECORD</text>
+  <text class="sub" x="34" y="52">Record level (top group)</text>
+  <path class="ln" d="M 60 58 V 195 M 60 94 H 100 M 60 195 H 100"/>
+  <rect class="box" x="100" y="74" width="185" height="40"/>
+  <text class="lbl" x="114" y="94">05 EMP-NAME</text>
+  <text class="sub" x="114" y="108">Group item (02&ndash;49)</text>
+  <path class="ln" d="M 285 94 H 320 M 320 42 V 146 M 320 42 H 350 M 320 146 H 350"/>
+  <rect class="box" x="350" y="22" width="265" height="40"/>
+  <text class="lbl" x="364" y="42">10 FIRST-NAME PIC X(20)</text>
+  <text class="sub" x="364" y="56">Elementary item (subordinate)</text>
+  <rect class="box" x="350" y="126" width="265" height="40"/>
+  <text class="lbl" x="364" y="146">10 LAST-NAME  PIC X(20)</text>
+  <text class="sub" x="364" y="160">Elementary item (subordinate)</text>
+  <rect class="box" x="100" y="175" width="220" height="40"/>
+  <text class="lbl" x="114" y="195">05 EMP-ID     PIC 9(6)</text>
+  <text class="sub" x="114" y="209">Elementary item (02&ndash;49)</text>
+</svg>
+</div>
 
 66, 77, 88 are special level values:
 
