@@ -208,4 +208,12 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
 
 In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port and thus NOW internet speeds which are crap but whatever!
 
+### Lessons Learned (Dec 12&ndash;13 Follow-Up)
+
+A full day of live testing surfaced three real-world quirks worth documenting:
+
+1. **C6500XK `Tagged - 201` + `6in4` self-reboots:** Even on its 1G port, the C6500XK kept self-rebooting every 2&ndash;5 hours (each time rotating our public IPv4). This turns out to be a known C6500XK firmware bug when the SmartNID handles **VLAN 201 tagging** while passing **6in4** tunnel traffic. If the reboots continue, the fix is to factory-reset the C6500XK to **Transparent Bridge (`Untagged`)** and move **VLAN 201** tagging onto the ZenWiFi BT10 (**LAN &rarr; IPTV &rarr; Manual Setting &rarr; VID `201`, PRIO `0`**).
+2. **Dual-WAN port quirk &amp; temporary pause:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). I've temporarily turned Dual-WAN off while isolating the C6500XK reboots (and disabled the Beryl AX's LAN DHCP server so it can stay plugged in harmlessly).
+3. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
+
 It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is half as fast and free... this all just means AT&T needs to get IPv6 native working soon! Please?
