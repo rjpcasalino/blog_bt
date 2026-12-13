@@ -42,7 +42,7 @@ Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly in
 
 On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public AT&T IPv4 address.
 
-*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—that avoids a known C6500XK 10G bridge-mode crash bug.*
+*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—and see [Lessons Learned](#lessons-learned) below for an ongoing caveat about `Tagged - 201` + `6in4` reboots (we're monitoring today's reboot count before deciding whether to move VLAN 201 tagging onto the ASUS router).*
 
 ## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
 
@@ -208,6 +208,7 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
 
 In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port and thus NOW internet speeds which are crap but whatever!
 
+<a id="lessons-learned"></a>
 ### Lessons Learned (Dec 12&ndash;13 Follow-Up)
 
 A full day of live testing surfaced three real-world quirks worth documenting:
