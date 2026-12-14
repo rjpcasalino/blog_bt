@@ -217,4 +217,14 @@ A full day of live testing surfaced three real-world quirks worth documenting:
 2. **Dual-WAN port quirk &amp; temporary pause:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). I've temporarily turned Dual-WAN off while isolating the C6500XK reboots (and disabled the Beryl AX's LAN DHCP server so it can stay plugged in harmlessly).
 3. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
 
+### Wait&mdash;Why Bother With IPv6 at All?
+
+Fair question. Honestly, half the reason I went through all of this is simply because I'm a nerd—but there are real, practical upsides that make IPv6 worth having even if you aren't just doing it for sport:
+
+- **No more NAT gymnastics:** Every machine on your LAN gets its own real, globally routable address (still safely behind your router's default-`DROP` stateful IPv6 firewall). If you self-host or run a homelab, you don't have to fight over a single public IPv4 or juggle port-forwarding rules for port `443`.
+- **Direct peer-to-peer (VPNs, gaming, homelab):** WireGuard, Tailscale, multiplayer games, and host-to-host transfers can connect directly without NAT hole-punching, UPnP, or bouncing through third-party relay servers.
+- **No CGNAT &amp; cleaner IP reputation:** As IPv4 addresses dry up, more ISPs shove customers behind shared Carrier-Grade NAT—where one noisy neighbor gets your IP rate-limited or buried in CAPTCHAs. With your own routed `/64` (or `/48`), your traffic isn't sharing an IPv4 identity with anyone else.
+- **Reach IPv6-only hosts &amp; modern peering:** Roughly half of US internet traffic is already IPv6, and major networks (Cloudflare, Google, YouTube, Apple, AWS) prioritize IPv6 peering—plus you can actually reach IPv6-only servers and VPSs directly.
+- **Future-proofing your own stack:** Running dual-stack at home forces your firewall rules, DNS, NixOS configs, and apps to actually work on the modern internet instead of pretending it's still 1999.
+
 It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is half as fast and free... this all just means AT&T needs to get IPv6 native working soon! Please?
