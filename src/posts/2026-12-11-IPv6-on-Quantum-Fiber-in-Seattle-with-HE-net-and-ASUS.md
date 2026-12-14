@@ -65,7 +65,7 @@ In the ASUS Web UI, go to **IPv6**:
 - **Client IPv6 Address**: HE's Client IPv6 Address
 - **IPv6 Prefix Length**: `64`
 - **Server IPv6 Address**: HE's Server IPv6 Address
-- **Tunnel MTU**: **`1280`** (do not leave this at 1480/0—`1280` prevents Path-MTU blackholes on sites that drop ICMPv6 Packet Too Big)
+- **Tunnel MTU**: **`1480`** (AT&amp;T Fiber uses plain DHCP with a full 1500-byte WAN MTU, so `1480` lets UDP/QUIC streams like YouTube pass without PMTUD stalls and nearly doubles tunnel throughput; only fall back to `1280` if you're on PPPoE or see Path-MTU blackholes)
 - **LAN IPv6 Prefix**: your HE **Routed /64**
 - **Enable Router Advertisement**: `Enable`
 - **Auto Configuration Setting**: `Stateless` (SLAAC)
@@ -213,7 +213,7 @@ In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T
 
 A full day of live testing surfaced three real-world quirks worth documenting:
 
-1. **C6500XK `Tagged - 201` + `6in4` self-reboots (fixed by moving VLAN 201 to ASUS):** Even on its 1G port (and with Dual-WAN off), the C6500XK kept self-rebooting every 2&ndash;8 hours (e.g., Dec 13 at `01:22 AM` and `09:43 AM` PST, ~68s physical `eth0` link-down each time). This is a known C6500XK firmware bug when the SmartNID handles **VLAN 201 tagging** while passing **6in4** tunnel traffic. On Dec 13 we factory-reset the C6500XK to **Transparent Bridge (`Untagged`)** and moved **VLAN 201** tagging onto the ZenWiFi BT10 (**LAN &rarr; IPTV &rarr; Manual Setting &rarr; VID `201`, PRIO `0`**). `vlan201` came up immediately with **624 Mbps IPv4 / 229 Mbps HE.net IPv6** (Cloudflare 25 MB test).
+1. **C6500XK `Tagged - 201` + `6in4` self-reboots (solved!) &amp; `MTU 1480`:** Even on its 1G port (and with Dual-WAN off), the C6500XK kept self-rebooting every 2&ndash;8 hours (e.g., Dec 13 at `01:22 AM` and `09:43 AM` PST, ~68s physical `eth0` link-down each time). This is a known C6500XK firmware bug when the SmartNID handles **VLAN 201 tagging** while passing **6in4** tunnel traffic. On Dec 13 we factory-reset the C6500XK to **Transparent Bridge (`Untagged`)** and moved **VLAN 201** tagging onto the ZenWiFi BT10 (**LAN &rarr; IPTV &rarr; Manual Setting &rarr; VID `201`, PRIO `0`**)—result: **19+ hours and counting with zero reboots**. Bumping `v6tun0` from `1280` to **`1480` MTU** (verified against HE.net Seattle with a 1500-byte DF IPv4 ping) then pushed 50 MB Cloudflare throughput to **714 Mbps IPv4 / 423 Mbps HE.net IPv6**.
 2. **Dual-WAN port quirk &amp; temporary pause:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). I've temporarily turned Dual-WAN off while isolating the C6500XK reboots (and disabled the Beryl AX's LAN DHCP server so it can stay plugged in harmlessly).
 3. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
 
