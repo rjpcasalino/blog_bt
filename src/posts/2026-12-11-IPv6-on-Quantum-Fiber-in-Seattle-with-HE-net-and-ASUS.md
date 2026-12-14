@@ -31,7 +31,7 @@ Here is the exact playbook that worked for me, including the gotchas.
   </div>
 </div>
 
-## Step 1: Put the C6500XK SmartNID into Transparent Bridge (VLAN 201)
+## Put the C6500XK SmartNID into Transparent Bridge (VLAN 201)
 
 Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly inside IPv4). It will not work cleanly behind double-NAT—your ASUS router needs to hold the public IPv4 address directly on its WAN interface.
 
@@ -44,7 +44,7 @@ On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tag
 
 *Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—and see [Lessons Learned](#lessons-learned) below: if you run 6in4 tunneling, set the C6500XK to **Untagged** and let the ASUS router do **VLAN 201** tagging instead.*
 
-## Step 2: Create a Free Seattle Tunnel on Hurricane Electric
+## Create a Free Seattle Tunnel on Hurricane Electric
 
 1. Sign up at [tunnelbroker.net](https://tunnelbroker.net/) and click **Create Regular Tunnel**.
 2. Enter your current public IPv4 address (your ASUS router must respond to ICMP ping on WAN during tunnel creation—temporarily enable **Respond Ping Request from WAN** under **Firewall &rarr; General** if needed).
@@ -56,7 +56,7 @@ On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tag
    - **Routed /64** (your LAN IPv6 prefix)
    - **Tunnel ID** and **Update Key** (from the **Advanced** tab, for DDNS)
 
-## Step 3: Configure Static 6in4 on Your ASUS Router
+## Configure Static 6in4 on Your ASUS Router
 
 In the ASUS Web UI, go to **IPv6**:
 
@@ -82,7 +82,7 @@ If you have SSH enabled on your ASUS router, you can confirm `FORWARD` is defaul
 
 You want to see `Chain FORWARD (policy DROP)` with `RELATED,ESTABLISHED` and `br0 -> v6tun0` allowed, plus `TCPMSS clamp to PMTU`. With that in place, unsolicited or spoofed inbound IPv6 packets are dropped before they ever touch your LAN.
 
-## Step 4: Keep HE.net Updated When AT&T Rotates Your IPv4
+## Keep HE.net Updated When AT&T Rotates Your IPv4
 
 AT&T hands out dynamic IPv4 leases via DHCP, and when your public IPv4 changes, your 6in4 tunnel will stop passing traffic until you tell HE.net your new endpoint IP.
 

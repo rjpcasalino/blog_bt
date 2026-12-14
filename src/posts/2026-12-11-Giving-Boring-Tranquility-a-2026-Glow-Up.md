@@ -9,7 +9,7 @@ Today I sat down with my local AI assistant to make the site feel a little more 
 
 Here is what changed, why, and the little detours along the way.
 
-## 1. A Masthead Font That Changes Every Visit (Even on Back)
+## A Masthead Font That Changes Every Visit (Even on Back)
 
 The first itch was simple: the **Boring Tranquility** masthead title was too plain. We loaded 12 expressive display fonts (`Bungee Shade`, `Press Start 2P`, `Creepster`, `Rubik Glitch`, `Monoton`, `Permanent Marker`, `Pacifico`, `Lobster`, `Silkscreen`, `Bangers`, `UnifrakturMaguntia`, and `VT323`) and wired a tiny inline script to pick a fresh one on every page load, using `sessionStorage` so it never repeats the same font twice in a row.
 
@@ -21,7 +21,7 @@ Then I immediately caught a classic modern-browser gotcha: **clicking the Back b
 
 Now every reload *and* every trip back from a post deals a new masthead font.
 
-## 2. Post Dates on the Index: Iterating Toward Less
+## Post Dates on the Index: Iterating Toward Less
 
 Next, I wanted readers to see when each post was originally written. Because every post filename in `bss` already starts with `YYYY-MM-DD`, we didn't need to touch the static site generator at all—just Template Toolkit in `index.tmpl`:
 
@@ -31,7 +31,7 @@ Next, I wanted readers to see when each post was originally written. Because eve
 
 We briefly toyed with putting word counts on the left side too, but decided against it—`Mon YYYY` gives just enough context without turning a clean reading list into a spreadsheet.
 
-## 3. Killing the Blinding White: Warm Light &amp; Cozy Dark Mode
+## Killing the Blinding White: Warm Light &amp; Cozy Dark Mode
 
 The old `#ffffff` background was harsh at night (and honestly even during the day). Rather than pulling in a third-party theming library, we leaned on CSS custom properties already in `index.css` and built two softer palettes:
 
@@ -69,7 +69,7 @@ The old `#ffffff` background was harsh at night (and honestly even during the da
 
 It automatically respects your OS `prefers-color-scheme`, adds a small **&#9728;&#65039; / &#127769;** toggle in the top-right corner persisted in `localStorage`, and runs a 5-line pre-paint script in `&lt;head&gt;` so there is zero white flash on reload.
 
-## 4. Retiring the 1990s W3C GIFs (and Hitting 0 W3C Errors)
+## Retiring the 1990s W3C GIFs (and Hitting 0 W3C Errors)
 
 Turning on dark mode immediately exposed a relic: the old W3C `.gif` navigation buttons (`back.gif`, the cryptic magnifying-glass-and-paper `index.gif`, and the footer's XHTML/CSS badges + CSS sheep) either vanished into the dark background or didn't make sense anymore.
 
@@ -79,7 +79,7 @@ We replaced them with clean, accessible, theme-aware HTML:
 
 Along the way, we also ran the production HTML through the **W3C Nu HTML Validator**. The only real production error was unencoded `&lt;` / `&gt;` characters inside our inline SVG emoji favicon `data:` URI (plus four HTML5 info notices for XHTML trailing slashes on `&lt;meta /&gt;`). Percent-encoding the favicon URI and dropping the trailing slashes brought the validator down to **`0 errors, 0 warnings`**.
 
-## 5. Framing the Masthead Photo
+## Framing the Masthead Photo
 
 Finally, we looked at the *BORED* desert-rubble masthead photo itself. The photo stays—it's the soul of the site—but we swapped out the slanted CSS `clip-path` polygon for a clean `12px` rounded editorial frame that aligns with the column, adds a subtle film-grade contrast, dims slightly in dark mode so the bright concrete doesn't glare, and lifts gently on hover.
 
