@@ -288,7 +288,7 @@ Here's the complete code:
 	      * Boring and dull stuff about our program.
 	       PROGRAM-ID. Presidents.
 	       AUTHOR. rjpc.
-	       DATE-WRITTEN. May 6th, 2050.
+	       DATE-WRITTEN. May 6th, 2020.
 	      * *** PRE-FLIGHT
 	      * *********************
 	       ENVIRONMENT DIVISION.
