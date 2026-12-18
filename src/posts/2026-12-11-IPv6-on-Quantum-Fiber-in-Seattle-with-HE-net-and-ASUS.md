@@ -96,7 +96,7 @@ Stock ASUS firmware (`ASUSWRT`) actually includes **`WWW.TUNNELBROKER.NET`** nat
 
 ### Option B (Optional Safety Net): 1-Minute Linux Timer
 
-If you also want email notifications or a 60-second backup check from an always-on Linux box on your LAN (a Raspberry Pi, homelab server, etc.), a tiny 1-minute systemd timer works great:
+If you also want email notifications or a 60-second backup check from an always-on Linux box on your LAN (a Raspberry Pi, homenet server, etc.), a tiny 1-minute systemd timer works great:
 
 <pre><code>#!/usr/bin/env bash
 set -euo pipefail
@@ -149,7 +149,7 @@ Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 M
   </tbody>
 </table>
 
-Why is IPv6 slower than native IPv4? 6in4 encapsulation runs in software on the ASUS ARM CPU (bypassing Broadcom hardware FlowCache offload), and packets take a small detour through HE's Seattle PoP. Raising the tunnel MTU from `1280` to `1460`&ndash;`1480` still gives a big jump—**~420 Mbps of rock-solid, globally routable IPv6** is more than enough for daily browsing, streaming, and homelab services.
+Why is IPv6 slower than native IPv4? 6in4 encapsulation runs in software on the ASUS ARM CPU (bypassing Broadcom hardware FlowCache offload), and packets take a small detour through HE's Seattle PoP. Raising the tunnel MTU from `1280` to `1460`&ndash;`1480` still gives a big jump—**~420 Mbps of rock-solid, globally routable IPv6** is more than enough for daily browsing, streaming, and homenet services.
 
 ## Bonus: ASUS ZenWiFi BT10 Stability Tips
 
@@ -228,8 +228,8 @@ Live testing surfaced four real-world quirks worth documenting:
 
 Fair question. Honestly, half the reason I went through all of this is simply because I'm a nerd—but there are real, practical upsides that make IPv6 worth having even if you aren't just doing it for sport:
 
-- **No more NAT gymnastics:** Every machine on your LAN gets its own real, globally routable address (still safely behind your router's default-`DROP` stateful IPv6 firewall). If you self-host or run a homelab, you don't have to fight over a single public IPv4 or juggle port-forwarding rules for port `443`.
-- **Direct peer-to-peer (VPNs, gaming, homelab):** WireGuard, Tailscale, multiplayer games, and host-to-host transfers can connect directly without NAT hole-punching, UPnP, or bouncing through third-party relay servers.
+- **No more NAT gymnastics:** Every machine on your LAN gets its own real, globally routable address (still safely behind your router's default-`DROP` stateful IPv6 firewall). If you self-host or run a homenet, you don't have to fight over a single public IPv4 or juggle port-forwarding rules for port `443`.
+- **Direct peer-to-peer (VPNs, gaming, homenet):** WireGuard, Tailscale, multiplayer games, and host-to-host transfers can connect directly without NAT hole-punching, UPnP, or bouncing through third-party relay servers.
 - **No CGNAT &amp; cleaner IP reputation:** As IPv4 addresses dry up, more ISPs shove customers behind shared Carrier-Grade NAT—where one noisy neighbor gets your IP rate-limited or buried in CAPTCHAs. With your own routed `/64` (or `/48`), your traffic isn't sharing an IPv4 identity with anyone else.
 - **Reach IPv6-only hosts &amp; modern peering:** Roughly half of US internet traffic is already IPv6, and major networks (Cloudflare, Google, YouTube, Apple, AWS) prioritize IPv6 peering—plus you can actually reach IPv6-only servers and VPSs directly.
 - **Future-proofing your own stack:** Running dual-stack at home forces your firewall rules, DNS, NixOS configs, and apps to actually work on the modern internet instead of pretending it's still 1999.

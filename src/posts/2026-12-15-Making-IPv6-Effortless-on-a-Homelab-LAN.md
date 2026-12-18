@@ -1,18 +1,18 @@
 ---
-title: 'Making IPv6 Effortless on a Homelab LAN'
+title: 'Making IPv6 Effortless on a Homenet LAN'
 layout: post
 ---
 
 Getting a routable `/64` of IPv6 into the house (covered in [my previous post on HE.net + AT&amp;T Fiber](/posts/2026-12-11-IPv6-on-Quantum-Fiber-in-Seattle-with-HE-net-and-ASUS.html)) is only half the battle.
 
-The reason most homelabbers still type `192.168.12.122` into their terminal every day isn't because IPv6 is broken — it's because **nobody wants to memorize `2001:470:b:68e:315:7418:f977:1085`**.
+The reason most home-network folks still type `192.168.12.122` into their terminal every day isn't because IPv6 is broken — it's because **nobody wants to memorize `2001:470:b:68e:315:7418:f977:1085`**.
 
 <div style="text-align: center; margin: 1.5em 0;">
-  <img class="zoomable" src="/static/imgs/thurber-ipv6-hero.jpg" alt="Thurber-style ink cartoon of a bewildered homelabber staring at tangled IPv6 squiggles while a calm heron watches" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <img class="zoomable" src="/static/imgs/thurber-ipv6-hero.jpg" alt="Thurber-style ink cartoon of a bewildered home-network tinkerer staring at tangled IPv6 squiggles while a calm heron watches" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
   <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>SLAAC gives every box a 64-bit random suffix; the heron does not see what the fuss is about.</em></p>
 </div>
 
-Once you apply four small conventions, IPv6 on a LAN stops feeling like a hex-typing punishment and actually becomes *nicer* than IPv4. Here is the exact playbook we use across our NixOS + OpenBSD homelab.
+Once you apply four small conventions, IPv6 on a LAN stops feeling like a hex-typing punishment and actually becomes *nicer* than IPv4. Here is the exact playbook we use across our NixOS + OpenBSD homenet.
 
 ## Mirror the Last IPv4 Octet
 
@@ -101,7 +101,7 @@ Because modern Linux, macOS, Windows, and browsers follow **RFC 6724** (Happy Ey
 
 ## Dual-Stack Gotchas We Actually Hit
 
-A few real-world snags that bite almost everyone the first week they turn on IPv6 on a homelab LAN:
+A few real-world snags that bite almost everyone the first week they turn on IPv6 on a homenet LAN:
 
 - **AdGuard Home per-client rules need BOTH IPv4 and IPv6:** If you create a custom client rule (for example, giving your workstation its own upstream DNS while keeping ad-blocking), and you only list `192.168.12.58`, half your queries will arrive from `2001:470:b:68e::58` and silently bypass your rule. Always add both addresses to the client entry.
 - **Bracket syntax for raw URLs:** Whenever you *do* hit a raw IPv6 address with a port, wrap it in square brackets: `http://[2001:470:b:68e::72]:61208/api/4/quicklook` (and in `curl`, pass `-g` or quote the URL so your shell doesn't treat `[...]` as a glob).
