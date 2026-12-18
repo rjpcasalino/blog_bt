@@ -19,30 +19,30 @@ Here is the exact playbook that worked for me, including the gotchas.
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/c6500xk.jpg" alt="C6500XK SmartNID" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
-    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>C6500XK SmartNID (Transparent Bridge, VLAN 201, 1G port).</em></p>
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>C6500XK SmartNID (Transparent Bridge, Untagged, 1G port).</em></p>
   </div>
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/zenwifi-bt10.jpg" alt="ASUS ZenWiFi BT10" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
-    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>ASUS ZenWiFi BT10 (HE.net 6in4 tunnel + Dual-WAN Fail Over).</em></p>
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>ASUS ZenWiFi BT10 (VLAN 201 + HE.net 6in4 tunnel).</em></p>
   </div>
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
     <img class="zoomable" src="/static/imgs/beryl-ax.jpg" alt="GL.iNet Beryl AX (GL-MT3000)" style="width: 100%; height: 180px; object-fit: contain; background: #fff; border-radius: 6px; padding: 8px; cursor: zoom-in;" loading="lazy" decoding="async">
-    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>GL.iNet Beryl AX (GL-MT3000) wireless Dual-WAN failover bridge.</em></p>
+    <p style="font-size: 0.85em; color: #666; margin-top: 6px;"><em>GL.iNet Beryl AX (GL-MT3000) wireless backup bridge (tested for Dual-WAN failover).</em></p>
   </div>
 </div>
 
-## Put the C6500XK SmartNID into Transparent Bridge (VLAN 201)
+## Put the C6500XK SmartNID into Transparent Bridge (Untagged) + ASUS VLAN 201
 
 Hurricane Electric's 6in4 uses **IP protocol 41** (IPv6 encapsulated directly inside IPv4). It will not work cleanly behind double-NAT—your ASUS router needs to hold the public IPv4 address directly on its WAN interface.
 
 1. Log into the C6500XK SmartNID (`https://192.168.0.1`).
 2. Go to **Advanced Setup &rarr; WAN Settings**.
-3. Set **ISP Protocol** to **Transparent Bridging** and **Transport Mode** to **Tagged - 201**.
+3. Set **ISP Protocol** to **Transparent Bridging** and **Transport Mode** to **Untagged**.
 4. Apply and reboot the SmartNID.
 
-On your ASUS router, set WAN to **Automatic IP (DHCP)** (if your SmartNID is tagging VLAN 201 for you, you don't need to tag VLAN 201 on the ASUS side; if you set the SmartNID to *Untagged*, enable IPTV/VLAN 201 on the ASUS WAN instead). Once it reconnects, your ASUS router's WAN IP should be a public AT&T IPv4 address.
+On your ASUS router, set WAN to **Automatic IP (DHCP)** and enable VLAN 201 tagging under **LAN &rarr; IPTV &rarr; Select ISP Profile: Manual Setting &rarr; Internet VID `201`, PRIO `0`** (`switch_wantag=manual`, `switch_wan0tagid=201`, `vlan201@eth0`). Once it reconnects, your ASUS router's WAN IP should be a public AT&T IPv4 address.
 
-*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Also, if your C6500XK randomly self-reboots in Transparent Bridge mode while plugged into its 10G port, move the WAN cable to its **1G port**—and see [Lessons Learned](#lessons-learned) below: if you run 6in4 tunneling, set the C6500XK to **Untagged** and let the ASUS router do **VLAN 201** tagging instead.*
+*Note: Once in Transparent Bridge mode, **both** Ethernet ports on the C6500XK bridge directly to AT&T and disable the `192.168.0.1` web UI completely—so if you ever need to exit bridge mode, you'll need to factory-reset the SmartNID. Use the C6500XK's **1G port** (not the 10G port) and keep the SmartNID **Untagged**: letting the C6500XK handle `Tagged - 201` while passing `6in4` traffic triggers a known firmware bug that causes periodic self-reboots (see [Lessons Learned](#lessons-learned) below).*
 
 ## Create a Free Seattle Tunnel on Hurricane Electric
 
@@ -65,7 +65,7 @@ In the ASUS Web UI, go to **IPv6**:
 - **Client IPv6 Address**: HE's Client IPv6 Address
 - **IPv6 Prefix Length**: `64`
 - **Server IPv6 Address**: HE's Server IPv6 Address
-- **Tunnel MTU**: **`1480`** (AT&amp;T Fiber uses plain DHCP with a full 1500-byte WAN MTU, so `1480` lets UDP/QUIC streams like YouTube pass without PMTUD stalls and nearly doubles tunnel throughput; only fall back to `1280` if you're on PPPoE or see Path-MTU blackholes)
+- **Tunnel MTU**: **`1460`** (AT&amp;T Fiber uses plain DHCP with a full 1500-byte WAN MTU, so `1460`&ndash;`1480` gives far better throughput than `1280` while leaving headroom for VLAN/encapsulation overhead; pair with `TCPMSS --set-mss 1400` clamping on `v6tun0`—see [Lessons Learned](#lessons-learned) below)
 - **LAN IPv6 Prefix**: your HE **Routed /64**
 - **Enable Router Advertisement**: `Enable`
 - **Auto Configuration Setting**: `Stateless` (SLAAC)
@@ -116,7 +116,7 @@ Mine already caught a real AT&T IP rotation (`97.113.49.207 -> 97.113.51.127`) w
 
 ## Real-World Seattle Benchmarks
 
-Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 MB Cloudflare downloads):
+Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 MB Cloudflare downloads on the initial `MTU 1280` baseline, followed by 50 MB runs after raising the tunnel MTU):
 
 <table style="width: 100%; border-collapse: collapse; margin: 1.2em 0;">
   <thead>
@@ -130,20 +130,26 @@ Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 M
   <tbody>
     <tr style="border-bottom: 1px solid #eee;">
       <td style="padding: 8px;"><strong>IPv4 (Native AT&T)</strong></td>
-      <td style="padding: 8px;"><strong>534&ndash;612 Mbps</strong></td>
+      <td style="padding: 8px;"><strong>534&ndash;714 Mbps</strong></td>
       <td style="padding: 8px;">~9 ms</td>
       <td style="padding: 8px;">Hardware NAT/FlowCache offloaded</td>
     </tr>
     <tr style="border-bottom: 1px solid #eee;">
-      <td style="padding: 8px;"><strong>IPv6 (HE.net 6in4, Seattle PoP)</strong></td>
+      <td style="padding: 8px;"><strong>IPv6 (HE.net 6in4, MTU 1280)</strong></td>
       <td style="padding: 8px;"><strong>279&ndash;325 Mbps</strong></td>
       <td style="padding: 8px;">~33 ms</td>
-      <td style="padding: 8px;">Software encapsulation on router CPU, MTU 1280</td>
+      <td style="padding: 8px;">Initial baseline, software encapsulation on router CPU</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>IPv6 (HE.net 6in4, MTU 1460/1480)</strong></td>
+      <td style="padding: 8px;"><strong>~423 Mbps</strong></td>
+      <td style="padding: 8px;">~33 ms</td>
+      <td style="padding: 8px;">Higher tunnel MTU + TCP MSS clamped to 1400 on <code>v6tun0</code></td>
     </tr>
   </tbody>
 </table>
 
-Why is IPv6 roughly half the speed of IPv4? Three reasons: 6in4 encapsulation runs in software on the ASUS ARM CPU (bypassing Broadcom hardware FlowCache offload), MTU 1280 adds ~20% more packets per second, and packets take a small detour through HE's Seattle PoP. Even so, **~300 Mbps of rock-solid, globally routable IPv6** is more than enough for daily browsing, streaming, and homelab services.
+Why is IPv6 slower than native IPv4? 6in4 encapsulation runs in software on the ASUS ARM CPU (bypassing Broadcom hardware FlowCache offload), and packets take a small detour through HE's Seattle PoP. Raising the tunnel MTU from `1280` to `1460`&ndash;`1480` still gives a big jump—**~420 Mbps of rock-solid, globally routable IPv6** is more than enough for daily browsing, streaming, and homelab services.
 
 ## Bonus: ASUS ZenWiFi BT10 Stability Tips
 
@@ -157,7 +163,7 @@ While dialing this in on ASUSWRT `3.0.0.6` (`ZenWiFi BT10` AiMesh), I also ran i
 After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rotated our public IPv4 each time), I made two resilience upgrades so the rest of the household never notices a fiber hiccup:
 
 1. **Moved off the C6500XK's 10G port to its 1G port** (zero link drops since) and enabled built-in **`WWW.TUNNELBROKER.NET` DDNS** on the ZenWiFi BT10 so HE.net IPv6 heals within 1&ndash;2 seconds of any IPv4 swap.
-2. **Added zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup **Comcast Xfinity NOW** gateway (their cheapest $30/mo prepaid 100 Mbps tier—which is no longer even offered to new customers; what happened to affordable internet?—running on the included **ARRIS TG1682G / XB3** DOCSIS 3.0 gateway, since Xfinity NOW stopped honoring BYOH activations) wasn't an option—and yes, there is a certain irony in failing over from AT&amp;T Fiber to Xfinity/Comcast, which itself absorbed AT&amp;T Broadband back in 2002 (all roads still lead back to Ma Bell). Instead, we enabled **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=1`, `wans_mode=fo`) and parked a tiny Wi-Fi client bridge right next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with an **EDUP `mt7921u` Wi-Fi 6E USB dongle** (`NetworkManager` + `dnsmasq`), and now **live on a dedicated [GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode plugged into **LAN 1 (`eth1`, `1000 Mbps Full`)** with a 1-foot patch cable.
+2. **Tested zero-wire Dual-WAN Fail Over**: Running a second Ethernet cable across the house from our backup **Comcast Xfinity NOW** gateway (their cheapest $30/mo prepaid 100 Mbps tier—which is no longer even offered to new customers; what happened to affordable internet?—running on the included **ARRIS TG1682G / XB3** DOCSIS 3.0 gateway, since Xfinity NOW stopped honoring BYOH activations) wasn't an option—and yes, there is a certain irony in failing over from AT&amp;T Fiber to Xfinity/Comcast, which itself absorbed AT&amp;T Broadband back in 2002 (all roads still lead back to Ma Bell). Instead, we tested **WAN &rarr; Dual WAN &rarr; Fail Over** on the ZenWiFi BT10 (`wans_dualwan=wan lan`, `wans_lanport=2`, `wans_mode=fo`) with a tiny Wi-Fi client bridge parked next to the router—first a headless **Raspberry Pi 3 Model B (`rex`)** running **NixOS (`aarch64-linux`)** with an **EDUP `mt7921u` Wi-Fi 6E USB dongle** (`NetworkManager` + `dnsmasq`), and then a dedicated **[GL.iNet Beryl AX (GL-MT3000)](https://www.gl-inet.com/products/gl-mt3000/)** in Repeater mode on **LAN 2 (`eth2`, `1000 Mbps Full`)**. *(Note: once the C6500XK self-reboots were solved by moving VLAN 201 to the ASUS router, I turned ASUS Dual-WAN off—`wans_dualwan=wan none`—and unplugged the secondary WAN port, keeping Xfinity NOW available as a manual/Wi-Fi fallback.)*
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
   <div style="flex: 1 1 200px; max-width: 31%; text-align: center;">
@@ -179,7 +185,7 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
     <tr style="border-bottom: 2px solid #ccc; text-align: left;">
       <th style="padding: 8px;">Dimension</th>
       <th style="padding: 8px;">Before: Pi 3B (<code>rex</code>) + EDUP USB</th>
-      <th style="padding: 8px;">Now Live: GL.iNet Beryl AX (<code>GL-MT3000</code>)</th>
+      <th style="padding: 8px;">Tested Upgrade: GL.iNet Beryl AX (<code>GL-MT3000</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -206,16 +212,17 @@ After two unexpected 90-second C6500XK self-reboots in 13 hours (which also rota
   </tbody>
 </table>
 
-In normal operation, 100% of household traffic rides AT&T + HE.net IPv6. If AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port and thus NOW internet speeds which are crap but whatever!
+With Dual-WAN enabled, 100% of household traffic rides AT&T + HE.net IPv6 in normal operation, and if AT&T ever drops, the ZenWiFi BT10 automatically rolls the whole house over to the Beryl AX's Gigabit Ethernet failover port (and thus NOW internet speeds, which are crap, but whatever!).
 
 <a id="lessons-learned"></a>
-### Lessons Learned (Dec 12&ndash;13 Follow-Up)
+### Lessons Learned (Dec 12&ndash;17 Follow-Up)
 
-A full day of live testing surfaced three real-world quirks worth documenting:
+Live testing surfaced four real-world quirks worth documenting:
 
-1. **C6500XK `Tagged - 201` + `6in4` self-reboots (solved!) &amp; `MTU 1480`:** Even on its 1G port (and with Dual-WAN off), the C6500XK kept self-rebooting every 2&ndash;8 hours (e.g., Dec 13 at `01:22 AM` and `09:43 AM` PST, ~68s physical `eth0` link-down each time). This is a known C6500XK firmware bug when the SmartNID handles **VLAN 201 tagging** while passing **6in4** tunnel traffic. On Dec 13 we factory-reset the C6500XK to **Transparent Bridge (`Untagged`)** and moved **VLAN 201** tagging onto the ZenWiFi BT10 (**LAN &rarr; IPTV &rarr; Manual Setting &rarr; VID `201`, PRIO `0`**)—result: **19+ hours and counting with zero reboots**. Bumping `v6tun0` from `1280` to **`1480` MTU** (verified against HE.net Seattle with a 1500-byte DF IPv4 ping) then pushed 50 MB Cloudflare throughput to **714 Mbps IPv4 / 423 Mbps HE.net IPv6**.
-2. **Dual-WAN port quirk &amp; temporary pause:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). I've temporarily turned Dual-WAN off while isolating the C6500XK reboots (and disabled the Beryl AX's LAN DHCP server so it can stay plugged in harmlessly).
-3. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
+1. **C6500XK `Tagged - 201` + `6in4` self-reboots (solved!) &amp; `MTU 1460`:** Even on its 1G port (and with Dual-WAN off), the C6500XK kept self-rebooting every 2&ndash;8 hours (e.g., Dec 13 at `01:22 AM` and `09:43 AM` PST, ~68s physical `eth0` link-down each time). This is a known C6500XK firmware bug when the SmartNID handles **VLAN 201 tagging** while passing **6in4** tunnel traffic. Factory-resetting the C6500XK to **Transparent Bridge (`Untagged`)** and moving **VLAN 201** tagging onto the ZenWiFi BT10 (**LAN &rarr; IPTV &rarr; Manual Setting &rarr; VID `201`, PRIO `0`**) eliminated the C6500XK self-reboots completely. Raising `v6tun0` from `1280` to **`1460` MTU** (`ipv6_tun_mtu=1460`) pushed 50 MB Cloudflare throughput to **714 Mbps IPv4 / 423 Mbps HE.net IPv6**.
+2. **TCP MSS clamping (`1400`) &amp; fast-rejecting broken HE.net IPv6 routes:** Even with `v6tun0` at `MTU 1460`, a few endpoints either stall on Path-MTU discovery or have a broken IPv6 route over HE.net's tunnel (notably `edge.cache.flakehub.com` at `2606:c220:6000::1`). On the ASUS router, clamping TCP MSS to **`1400`** in both directions on `v6tun0` (`ip6tables -t mangle ... TCPMSS --set-mss 1400`) and adding a top `FORWARD` `REJECT` rule for `2606:c220:6000::1/128` (`--reject-with icmp6-addr-unreachable`) makes affected clients fail over to IPv4 instantly without impacting IPv6 anywhere else.
+3. **Dual-WAN port quirk &amp; current status:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). Once the C6500XK reboot bug was fixed, I disabled ASUS Dual-WAN (`wans_dualwan=wan none`) and unplugged the secondary WAN port to keep the router topology simple.
+4. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
 
 ### Wait&mdash;Why Bother With IPv6 at All?
 
@@ -227,4 +234,4 @@ Fair question. Honestly, half the reason I went through all of this is simply be
 - **Reach IPv6-only hosts &amp; modern peering:** Roughly half of US internet traffic is already IPv6, and major networks (Cloudflare, Google, YouTube, Apple, AWS) prioritize IPv6 peering—plus you can actually reach IPv6-only servers and VPSs directly.
 - **Future-proofing your own stack:** Running dual-stack at home forces your firewall rules, DNS, NixOS configs, and apps to actually work on the modern internet instead of pretending it's still 1999.
 
-It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge + HE.net 6in4 + ASUS Dual-WAN** is half as fast and free... this all just means AT&T needs to get IPv6 native working soon! Please?
+It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge (Untagged) + ASUS VLAN 201 + HE.net 6in4** is fast enough and free... this all just means AT&T needs to get IPv6 native working soon! Please?
