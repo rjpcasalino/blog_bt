@@ -54,6 +54,83 @@ Unlike x86 ThinkPads that talk to the Embedded Controller over LPC (`thinkpad_ac
 
 Spoof your factory Wi-Fi and Bluetooth MACs via `udev` and `btmgmt`, set `services.fprintd.enable = true`, and toss `msm`, `panel-edp`, and `phy-qcom-qmp-pcie` into `boot.initrd.kernelModules`. Wayland, Sway, audio, and GPU acceleration all hum right along.
 
+<hr>
+
+## Update (December 2026): One Month In on Linux 7.4-rc5 and `nixos-hardware` PR #1751
+
+A month of daily-driving this X13s (`arty`) on NixOS unstable pushed almost all of the manual glue above into [`nixos-hardware` PR #1751](https://github.com/NixOS/nixos-hardware/pull/1751) (pinned to commit `9685e10`) running **Linux `7.4.0-rc5`** (`linuxPackages_testing`) with **Hyprland**. A surprising amount of the original hacks are now obsolete, and a few new sharp edges turned up along the way.
+
+### What You Can Throw Away Now
+
+<ul>
+<li><strong>Manual DTB copying &amp; <code>dtb=</code> kernel param:</strong> The <code>nixos-hardware</code> module wires up <code>hardware.deviceTree</code> directly so <code>systemd-boot</code> installs the DTB itself.</li>
+<li><strong>Vendored firmware blobs &amp; uncompressed <code>.zst</code> workarounds:</strong> Upstream <code>linux-firmware</code> (via <code>enableRedistributableFirmware</code>) now ships byte-identical <code>qcom/sc8280xp/LENOVO/21BX</code> and <code>a660_*</code> blobs—and a <em>newer</em> <code>audioreach-tplg.bin</code> (29,496 vs. 24,296 bytes) that our vendored copy was accidentally overriding. Battery/charging also moved to the in-kernel <code>qcom_pd_mapper</code>, so default zstd firmware compression works out of the box.</li>
+<li><strong>Manual Wi-Fi/BT MAC scripts:</strong> Handled declaratively by the module—just set <code>hardware.lenovo.x13s.wifiMAC</code> and <code>bluetoothMAC</code> if you want to keep your factory addresses so DHCP leases and BlueZ pairings survive rebuilds.</li>
+<li><strong>The <code>i2ctransfer</code> breathing-LED hack:</strong> Replaced by the in-kernel <code>lenovo_thinkpad_x13s</code> EC driver (below), which exposes native <code>/sys/class/leds/platform::kbd_backlight</code> and pulses the red lid dot directly in <code>x13s_suspend</code> / <code>x13s_resume</code>.</li>
+</ul>
+
+### All Five 7.4-rc Patchsets Verified on Hardware
+
+With PR #1751 imported, enabling the five 7.4-compatible kernel patchsets brings the X13s remarkably close to a first-class Linux laptop:
+
+<pre><code>hardware.x13s.patches = {
+  camera.enable = false;    # out-of-tree patch is 6.18-only
+  deepsleep.enable = true;  # PCIe/USB/PHY CX vote dropping + GMU power gating
+  ec.enable = true;         # in-kernel EC driver: kbd_backlight + lid breathing LED
+  mst.enable = true;        # DisplayPort Multi-Stream Transport (docks / daisy-chain)
+  suspend.enable = true;    # PCI0 BCM interconnect keepalive across s2idle
+  tpm.enable = true;        # Qualcomm QSEECOM dTPM driver (/dev/tpm0, /dev/tpmrm0)
+};</code></pre>
+
+<p>Real-world numbers on <code>7.4.0-rc5</code>: <code>qcom_qseecom</code> brings up <code>/dev/tpm0</code> and <code>/dev/tpmrm0</code> cleanly (keep <code>systemd.tpm2.enable = false</code> so boot doesn't stall waiting on measured UKI policies), active desktop power draw under Hyprland sits around <code>4.4W</code> on the <code>48.5Wh</code> battery, and multi-hour <code>s2idle</code> lid-close cycles wake cleanly every time.</p>
+
+### Kernel 7.x &amp; Daily-Driver Gotchas
+
+<table>
+<thead>
+<tr><th>Area</th><th>What Broke</th><th>Fix in <code>arty.nix</code></th></tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Kernel &ge; 7 initrd</strong></td>
+  <td>Keeping <code>msm</code> force-loaded in <code>boot.initrd.kernelModules</code> clashes with 7.x power-sequence ordering</td>
+  <td>Drop <code>msm</code> from initrd on kernel &ge; 7; add <code>pwrseq-qcom-wcn</code> and <code>pci-pwrctrl-pwrseq</code> instead</td>
+</tr>
+<tr>
+  <td><strong>Unprovisioned 5G WWAN</strong></td>
+  <td>Idle Foxconn 5G modem pulls power spikes and drains standby battery</td>
+  <td>Blacklist <code>mhi_pci_generic</code>, <code>mhi_wwan_mbim</code>, <code>mhi_wwan_ctrl</code> and set <code>systemd.services.ModemManager.enable = false</code></td>
+</tr>
+<tr>
+  <td><strong>TrackPoint</strong></td>
+  <td>X13s TrackPoint is I2C/HID, not legacy PS/2</td>
+  <td>Set <code>hardware.trackpoint.enable = false</code></td>
+</tr>
+<tr>
+  <td><strong>Mute LED desync</strong></td>
+  <td>Pressing <code>XF86AudioMute</code> while locked flips the EC mute LED without toggling WirePlumber</td>
+  <td>Bind <code>XF86AudioMute</code> with <code>{ locked = true }</code> in Hyprland so audio state stays in sync with the LED</td>
+</tr>
+<tr>
+  <td><strong>Fingerprint + lockscreen</strong></td>
+  <td><code>pam_fprintd</code> blocks password typing for 30s inside <code>hyprlock</code> / <code>swaylock</code></td>
+  <td>Set <code>security.pam.services.hyprlock.fprintAuth = false</code> (and <code>swaylock</code>) and use <code>hyprlock</code>'s native concurrent D-Bus fingerprint block</td>
+</tr>
+</tbody>
+</table>
+
+### Cross-Compiling Fast, Rebuilding on the Road
+
+<p>Compiling a patched <code>7.4-rc</code> ARM64 kernel natively on the X13s takes a while. Wrapping the cross-compiled kernel in <code>lib.mkDefault</code> lets my x86_64 NixOS desktop build and push <code>#arty</code> in ~10–12 minutes while keeping an <code>#arty-native</code> flake output that overrides <code>boot.kernelPackages</code> with <code>lib.mkForce pkgs.linuxPackages_testing</code> for rebuilding away from home:</p>
+
+<pre><code># Default target (#arty): fast x86_64 -&gt; aarch64 cross-compile from desktop
+boot.kernelPackages = lib.mkDefault (
+  (import pkgs.path { system = "x86_64-linux"; })
+    .pkgsCross.aarch64-multiplatform.linuxPackages_testing
+);</code></pre>
+
+<p>We also wired up a matching <code>#x13s-iso</code> flake package using the same <code>7.4-rc</code> + PR #1751 stack, so reinstalling or helping someone else bootstrap an X13s no longer means hand-crafting DTBs on a USB stick.</p>
+
 Nix is nix and so are you.
 
 - - -
