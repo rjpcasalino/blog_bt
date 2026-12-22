@@ -73,8 +73,8 @@ In the ASUS Web UI, go to **IPv6**:
 Click **Apply**. Within a few seconds, devices on your LAN should pick up `2001:470:...` addresses via SLAAC and pass `test-ipv6.com`.
 
 <div style="text-align: center; margin: 1.5em 0;">
-  <img class="zoomable" src="/static/imgs/seattle-6in4-tunnel.jpg" alt="Ink cartoon of a cheerful IPv6 envelope riding in the back of a boxy 1990s Suzuki JA11 Jimny labeled IPv4 emerging from a 6in4 stone tunnel under a drizzly Seattle Space Needle skyline" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
-  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Protocol 41 in Seattle: IPv6 hitching a ride in the back of an IPv4 Suzuki JA11 Jimny through Hurricane Electric's 6in4 tunnel.</em></p>
+  <img class="zoomable" src="/static/imgs/seattle-6in4-tunnel.jpg" alt="Ink cartoon of a cheerful IPv6 envelope riding inside the cab of a boxy 1990s Suzuki JA11 Jimny labeled IPv4 emerging from a 6in4 stone tunnel under a drizzly Seattle Space Needle skyline" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Protocol 41 in Seattle: IPv6 hitching a ride inside an IPv4 Suzuki JA11 Jimny through Hurricane Electric's 6in4 tunnel.</em></p>
 </div>
 
 ### Verify Your IPv6 Firewall Is On
@@ -314,6 +314,6 @@ Fair question. Honestly, half the reason I went through all of this is simply be
 It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge (Untagged) + ASUS VLAN 201 + HE.net 6in4** is fast enough and free... this all just means AT&T needs to get IPv6 native working soon! Please?
 
 <div style="text-align: center; margin: 1.5em 0;">
-  <img class="zoomable" src="/static/imgs/why-ipv6-jimny.jpg" alt="Ink cartoon of the IPv6 envelope happily driving the white boxy Suzuki JA11 Jimny down a wide-open Pacific Northwest road past an IPv6 /64 NO NAT sign toward Mount Rainier while commuter cars sit jammed in a cramped NAT / CGNAT tunnel" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
-  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Why bother? So the JA11 Jimny finally gets out of the NAT/CGNAT traffic jam and onto its own wide-open <code>/64</code>.</em></p>
+  <img class="zoomable" src="/static/imgs/why-ipv6-jimny.jpg" alt="Ink cartoon of a smiling unsealed envelope with a white letter peeking out driving a modern 4th-generation Suzuki JB74 Jimny labeled IPv6 down a wide-open Pacific Northwest road past an IPv6 /64 NO NAT sign toward Mount Rainier while commuter cars sit jammed in a cramped NAT / CGNAT tunnel" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Why bother? So your traffic finally graduates from a tunneled 90s JA11 to a native modern JB74 Jimny—unwrapped and cruising on its own wide-open <code>/64</code>.</em></p>
 </div>
