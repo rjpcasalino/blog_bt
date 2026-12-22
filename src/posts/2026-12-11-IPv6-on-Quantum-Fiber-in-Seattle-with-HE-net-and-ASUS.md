@@ -72,6 +72,11 @@ In the ASUS Web UI, go to **IPv6**:
 
 Click **Apply**. Within a few seconds, devices on your LAN should pick up `2001:470:...` addresses via SLAAC and pass `test-ipv6.com`.
 
+<div style="text-align: center; margin: 1.5em 0;">
+  <img class="zoomable" src="/static/imgs/seattle-6in4-tunnel.jpg" alt="Ink cartoon of a cheerful IPv6 envelope riding in the back of a boxy 1990s Suzuki JA11 Jimny labeled IPv4 emerging from a 6in4 stone tunnel under a drizzly Seattle Space Needle skyline" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Protocol 41 in Seattle: IPv6 hitching a ride in the back of an IPv4 Suzuki JA11 Jimny through Hurricane Electric's 6in4 tunnel.</em></p>
+</div>
+
 ### Verify Your IPv6 Firewall Is On
 
 Because 6in4 has no built-in authentication, someone on a spoofable network can technically inject blind one-way protocol-41 packets toward your public IPv4. The defense is simple: **make sure your router's stateful IPv6 firewall is enabled** (**Firewall &rarr; General &rarr; Enable IPv6 Firewall**).
@@ -115,6 +120,35 @@ fi</code></pre>
 Mine already caught a real AT&T IP rotation (`97.113.49.207 -> 97.113.51.127`) within minutes and updated the tunnel automatically without me lifting a finger.
 
 ## Real-World Seattle Benchmarks
+
+<div style="margin: 1.4em 0; text-align: center;">
+<svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" style="max-width: 720px; width: 100%; height: auto; background: #faf8f3; border: 1px solid var(--border-color, #d8d4c8); border-radius: 8px; font-family: system-ui, -apple-system, sans-serif;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="18" y="34" width="150" height="78" rx="8" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="93" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">C6500XK SmartNID</text>
+  <text x="93" y="79" text-anchor="middle" font-size="11" fill="#475569">Transparent Bridge</text>
+  <text x="93" y="96" text-anchor="middle" font-size="11" fill="#0f766e">Untagged • 1G Port</text>
+  <line x1="168" y1="73" x2="212" y2="73" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="218" y="24" width="218" height="98" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="327" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ASUS ZenWiFi BT10</text>
+  <text x="327" y="67" text-anchor="middle" font-size="11" fill="#475569">WAN: VLAN 201 DHCP (IPv4)</text>
+  <text x="327" y="84" text-anchor="middle" font-size="11" fill="#0f766e">v6tun0: HE.net 6in4 (MTU 1460)</text>
+  <text x="327" y="102" text-anchor="middle" font-size="10.5" fill="#b45309">TCP MSS 1400 • IPv6 FW DROP</text>
+  <line x1="436" y1="54" x2="486" y2="42" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="436" y1="92" x2="486" y2="104" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="492" y="16" width="248" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="616" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">WAN Dual-Stack (gai.conf 100)</text>
+  <text x="616" y="54" text-anchor="middle" font-size="11" fill="#78350f">Native AT&amp;T IPv4 • ~668 Mbps / 9 ms</text>
+  <rect x="492" y="80" width="248" height="54" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="616" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">LAN .home.arpa (gai.conf 110)</text>
+  <text x="616" y="119" text-anchor="middle" font-size="11" fill="#134e4a">2001:470:b:68e::/64 • IPv6-First</text>
+</svg>
+<p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Final packet topology: VLAN 201 + HE.net 6in4 terminated on the ASUS router, with fast native IPv4 for WAN and native IPv6 for the LAN.</em></p>
+</div>
 
 Tested from a workstation behind an ASUS ZenWiFi BT10 AiMesh node (3&times; 25 MB Cloudflare downloads on the initial `MTU 1280` baseline, followed by 50 MB runs after raising the tunnel MTU):
 
@@ -224,6 +258,49 @@ Live testing surfaced four real-world quirks worth documenting:
 3. **Dual-WAN port quirk &amp; current status:** On the ZenWiFi BT10, assigning the 10G `eth1` port as Secondary WAN caused Broadcom's switch driver to drop 100% of RX packets; moving the Beryl AX to the yellow **1G `LAN2` (`eth2`)** port with a static IP (`192.168.8.2` &rarr; `192.168.8.1`) fixed failover completely (`0` RX drops, 9-second failover). Once the C6500XK reboot bug was fixed, I disabled ASUS Dual-WAN (`wans_dualwan=wan none`) and unplugged the secondary WAN port to keep the router topology simple.
 4. **HE.net DDNS `abuse` rate-limiting:** Running both the ASUS built-in Tunnelbroker DDNS *and* `bufflehead`'s 1-minute updater—especially during Dual-WAN failover/failback bounces—tripped HE.net's `abuse` cooldown. `bufflehead` now acts purely as an IP-rotation Unix-mail monitor (only calling HE.net as a fallback if IPv6 is actually down).
 
+### Update (Dec 18&ndash;21): Preferring Fast IPv4 on WAN While Keeping LAN IPv6-First
+
+<div style="text-align: center; margin: 1.5em 0;">
+  <img class="zoomable" src="/static/imgs/gai-conf-traffic-cop.jpg" alt="Ink cartoon of a heron wearing a traffic-cop visor at a gai.conf signpost sending packets down the IPv6 lane to a cozy LAN .home.arpa house and down the IPv4 highway to WAN" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>The <code>/etc/gai.conf</code> traffic cop: local <code>.home.arpa</code> traffic strolls home over IPv6 while WAN downloads take the fast native IPv4 expressway.</em></p>
+</div>
+
+Living with a 6in4 tunnel full-time taught me one more big lesson: **native AT&amp;T IPv4 is still 4&times;&ndash;6&times; faster and 24 ms lower latency than software-encapsulated 6in4** on everyday WAN downloads (measured across our fleet via 25 MiB `dl.google.com` transfers: `668 Mbps` IPv4 vs. `114 Mbps` IPv6 on the workstation, and `607 Mbps` vs. `163 Mbps` on the server). Letting Linux default to RFC 6724's global IPv6 preference meant every `nix` fetch, container pull, and browser download voluntarily took the slower 6in4 detour—while we still wanted **all local `.home.arpa` LAN traffic to stay IPv6-first** and IPv6-only hosts to remain reachable.
+
+Four small network hacks solved every remaining annoyance:
+
+1. **Split LAN/WAN address selection in `/etc/gai.conf` (RFC 10076 + RFC 6724):** Instead of disabling IPv6, we pin our local IPv6 prefixes *above* IPv4 (`::ffff:0:0/96` at `100`) and drop global public IPv6 (`::/0`) below it (`40`). In NixOS (`environment.etc."gai.conf".text`):
+
+<pre><code>precedence ::1/128              120
+precedence fdc4:4ce2:f2f0::/48  115
+precedence 2001:470:b:68e::/64  110
+precedence ::ffff:0:0/96        100
+precedence ::/0                  40
+precedence 2002::/16              5
+precedence 2001::/32              5
+precedence fc00::/7               3</code></pre>
+
+   Now `ssh bufflehead.home.arpa` and internal services (`2001:470:b:68e::/64` &rarr; `110`) stay **IPv6-first**, dual-stack WAN downloads automatically pick **full-speed native IPv4** (`100 > 40`), and IPv6-only destinations (or explicit `curl -6` / `ssh -6`) still route seamlessly over HE.net.
+
+2. **Idempotent 5-minute ASUS router rule enforcer (`asus-ipv6-rules.timer`):** Stock ASUSWRT wipes custom `ip6tables` rules and resets `dnsmasq` `ra-param` whenever the router reboots or reloads its firewall. A 5-minute systemd timer on our Linux server SSHes into `192.168.12.1` and idempotently re-asserts four fixes:
+   - Bidirectional `TCPMSS --set-mss 1400` clamping on `v6tun0`
+   - Explicit `FORWARD` `ACCEPT` for `icmpv6 --icmpv6-type packet-too-big` so Path MTU Discovery actually traverses the stateful IPv6 firewall
+   - Fast-`REJECT` (`icmp6-addr-unreachable`) for broken HE.net routes like FlakeHub (`2606:c220:6000::1`), backed up by an AdGuard Home DNS rule (`||edge.cache.flakehub.com^$dnstype=AAAA`)
+   - Patching `/etc/dnsmasq.conf` so Router Advertisements advertise **`ra-param=br0,mtu:1460,10,600`** directly to LAN clients (and stripping legacy CenturyLink `205.171.*` DNS entries from `/tmp/resolv.dnsmasq`)
+
+<pre><code>ip6tables -t mangle -C FORWARD -o v6tun0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1400 2&gt;/dev/null || \
+  ip6tables -t mangle -I FORWARD 1 -o v6tun0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1400
+ip6tables -t mangle -C FORWARD -i v6tun0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1400 2&gt;/dev/null || \
+  ip6tables -t mangle -I FORWARD 1 -i v6tun0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1400
+ip6tables -C FORWARD -p icmpv6 --icmpv6-type packet-too-big -j ACCEPT 2&gt;/dev/null || \
+  ip6tables -I FORWARD 1 -p icmpv6 --icmpv6-type packet-too-big -j ACCEPT
+ip6tables -C FORWARD -d 2606:c220:6000::1 -j REJECT --reject-with icmp6-addr-unreachable 2&gt;/dev/null || \
+  ip6tables -I FORWARD 1 -d 2606:c220:6000::1 -j REJECT --reject-with icmp6-addr-unreachable</code></pre>
+
+3. **Linux `br_netfilter` trap on bridged workstations:** If a Linux desktop bridges Ethernet (`br0`) to a downstream host (like a Raspberry Pi) *and* runs Docker or `libvirt`, the kernel automatically loads `br_netfilter`—which routes Layer-2 bridged IPv6 frames through the host's `ip6tables` and silently drops SLAAC/IPv6 for the bridged device. Setting `boot.kernel.sysctl."net.bridge.bridge-nf-call-ip6tables" = 0;` fixes it permanently.
+
+4. **Measure with a real payload:** Our homenet speed dashboard initially tested with 3 MB Cloudflare downloads, which hit HTTP `429` shaping and TCP slow-start overhead (falsely reporting `116 Mbps` on a `668 Mbps` fiber link). Switching to 25 MiB HTTP Range transfers against `dl.google.com` measuring pure transfer time (`time_total - time_starttransfer`) finally exposed the true IPv4 vs. 6in4 gap and confirmed how much snappier `gai.conf` WAN-IPv4 preference makes day-to-day work.
+
 ### Wait&mdash;Why Bother With IPv6 at All?
 
 Fair question. Honestly, half the reason I went through all of this is simply because I'm a nerd—but there are real, practical upsides that make IPv6 worth having even if you aren't just doing it for sport:
@@ -235,3 +312,8 @@ Fair question. Honestly, half the reason I went through all of this is simply be
 - **Future-proofing your own stack:** Running dual-stack at home forces your firewall rules, DNS, NixOS configs, and apps to actually work on the modern internet instead of pretending it's still 1999.
 
 It is still absurd that fiber customers in a major tech hub have to tunnel IPv6 over IPv4 in 2026—but until AT&T finally ships native dual-stack, **C6500XK Transparent Bridge (Untagged) + ASUS VLAN 201 + HE.net 6in4** is fast enough and free... this all just means AT&T needs to get IPv6 native working soon! Please?
+
+<div style="text-align: center; margin: 1.5em 0;">
+  <img class="zoomable" src="/static/imgs/why-ipv6-jimny.jpg" alt="Ink cartoon of the IPv6 envelope happily driving the white boxy Suzuki JA11 Jimny down a wide-open Pacific Northwest road past an IPv6 /64 NO NAT sign toward Mount Rainier while commuter cars sit jammed in a cramped NAT / CGNAT tunnel" style="max-width: 680px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Why bother? So the JA11 Jimny finally gets out of the NAT/CGNAT traffic jam and onto its own wide-open <code>/64</code>.</em></p>
+</div>
