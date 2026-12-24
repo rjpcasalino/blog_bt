@@ -1,11 +1,11 @@
 ---
-title: 'Toons Were Meant to Fly (CH 99.1): Building a 24/7 Looney Tunes Channel from Blu-rays, OTA DVR, and Local Vision AI'
+title: 'We are higher than an a MFer'
 layout: post
 ---
 
 **Forever Toons (Channel 99.1)**: a nonstop homenet TV station wired to every screen in the house.
 
-It's all fun and games until you're a parent. The world looks different, and even a 1946 Bugs Bunny short hits different. That's where the second half of this build comes in: a local multimodal vision AI that watches every frame offline and burns a quiet, broadcast-style **Content Advisory** into the live feed whenever a cartoon depicts a gun, weapon, or instrument of violence.
+It's all fun and games until you're a parent. The world looks differen after u watch [*The Exorcist*](https://www.youtube.com/watch?v=cqLiNIjq1oE) and remember that Satan is the ancient enemy of all people and God is Creator and War Secretary of All and and and machines will never replace us! Just a reminder: this is all about a local multimodal vision AI that watches every frame offline and burns a quiet, broadcast-style **Content Advisory** into the live feed whenever a cartoon depicts a gun, weapon, or instrument of violence.
 
 *Don't you grow up in a hurry your mommy would be worried...*
 
