@@ -1,5 +1,5 @@
 ---
-title: 'We are higher than an a MFer'
+title: 'We are higher than a MFer'
 layout: post
 ---
 
