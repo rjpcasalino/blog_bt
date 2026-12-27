@@ -5,7 +5,7 @@ layout: post
 
 It is late 2026, I have symmetrical fiber in Seattle through **AT&amp;T** (formerly Quantum Fiber), and I still don't have native IPv6.
 
-This footprint inherited CenturyLink's decade-old **6RD** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even under AT&amp;T—the company that once owned **Bell Labs**—there is still no real timeline for native dual-stack IPv6 here.
+This [regional service footprint](https://en.wikipedia.org/wiki/Incumbent_local_exchange_carrier) (the legacy [U S West](https://en.wikipedia.org/wiki/U_S_West) &rarr; Qwest &rarr; [CenturyLink / Lumen](https://en.wikipedia.org/wiki/Lumen_Technologies) territory that AT&amp;T acquired from Lumen in February 2026) inherited CenturyLink's decade-old **[6RD](https://en.wikipedia.org/wiki/IPv6_rapid_deployment)** tunnel (`205.171.2.64`), which is notorious for high latency, flaky MTU behavior, and random stalls on large sites. Even under AT&amp;T—the company that once owned **Bell Labs**—there is still no real timeline for native dual-stack IPv6 here.
 
 <div style="text-align: center; margin: 1.5em 0;">
   <img class="zoomable" src="/static/imgs/att-80s-logo.jpg" alt="1983 AT&T 12-bar Saul Bass logo" style="max-width: 340px; width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 14px 20px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
@@ -300,6 +300,62 @@ ip6tables -C FORWARD -d 2606:c220:6000::1 -j REJECT --reject-with icmp6-addr-unr
 3. **Linux `br_netfilter` trap on bridged workstations:** If a Linux desktop bridges Ethernet (`br0`) to a downstream host (like a Raspberry Pi) *and* runs Docker or `libvirt`, the kernel automatically loads `br_netfilter`—which routes Layer-2 bridged IPv6 frames through the host's `ip6tables` and silently drops SLAAC/IPv6 for the bridged device. Setting `boot.kernel.sysctl."net.bridge.bridge-nf-call-ip6tables" = 0;` fixes it permanently.
 
 4. **Measure with a real payload:** Our homenet speed dashboard initially tested with 3 MB Cloudflare downloads, which hit HTTP `429` shaping and TCP slow-start overhead (falsely reporting `116 Mbps` on a `668 Mbps` fiber link). Switching to 25 MiB HTTP Range transfers against `dl.google.com` measuring pure transfer time (`time_total - time_starttransfer`) finally exposed the true IPv4 vs. 6in4 gap and confirmed how much snappier `gai.conf` WAN-IPv4 preference makes day-to-day work.
+
+### Update (Dec 26): TCP BBR &amp; Smart IPv6-First Auto-Failover
+
+One more real-world snag pushed this from "hand-tuned tunnel" to a genuinely self-healing dual-stack setup.
+
+During a NixOS rebuild, `nix` pulled packages from a transatlantic binary cache in Finland (`cache.thalheim.io` at `2a01:4f9:4b:4084::1`). Over HE.net's 6in4 tunnel, packet reordering on that ~200 ms path caused Linux's default loss-based **TCP CUBIC** congestion control to collapse its window and crawl at **~440 KB/s (~3.5 Mbps)**—burning minutes on a single package while native IPv4 (`135.181.61.171`) ran at full speed.
+
+Turning off IPv6 wasn't the answer—we *want* IPv6 used everywhere it works well—so we fixed both the transport layer and the failover layer:
+
+1. **Enable TCP BBR + tunnel-tolerant reordering on Linux hosts:** Software-encapsulated 6in4 tunnels occasionally reorder packets across hops, which makes CUBIC panic and halve its throughput. Switching `zits` and `bufflehead` to **BBR + `fq`**, enabling **TCP MTU probing**, and raising **`tcp_reordering`** nearly **quadrupled** HE.net 6in4 single-stream throughput—and tightened Nix download stall timeouts so builds never hang for minutes:
+
+<pre><code>boot.kernelModules = [ "tcp_bbr" ];
+boot.kernel.sysctl = {
+  "net.core.default_qdisc" = "fq";
+  "net.ipv4.tcp_congestion_control" = "bbr";
+  "net.ipv4.tcp_mtu_probing" = 1;
+  "net.ipv4.tcp_reordering" = 12;
+};
+
+# NixOS nix.settings — fail fast instead of stalling on bad mirrors
+nix.settings = {
+  connect-timeout = 5;
+  stalled-download-timeout = 30;
+  download-attempts = 3;
+};</code></pre>
+
+<table style="width: 100%; border-collapse: collapse; margin: 1.2em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid #ccc; text-align: left;">
+      <th style="padding: 8px;">Path (<code>bufflehead</code> &rarr; <code>dl.google.com</code>, 8 MiB Range)</th>
+      <th style="padding: 8px;">Before (CUBIC)</th>
+      <th style="padding: 8px;">After (BBR + <code>fq</code>)</th>
+      <th style="padding: 8px;">Impact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>HE.net 6in4 IPv6 (<code>v6tun0</code>)</strong></td>
+      <td style="padding: 8px;">83.2 Mbps</td>
+      <td style="padding: 8px;"><strong>316.2 Mbps</strong></td>
+      <td style="padding: 8px;"><strong>3.8&times; faster</strong> over the exact same tunnel</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #eee;">
+      <td style="padding: 8px;"><strong>Native AT&amp;T IPv4</strong></td>
+      <td style="padding: 8px;">617.7 Mbps</td>
+      <td style="padding: 8px;"><strong>760.6 Mbps</strong></td>
+      <td style="padding: 8px;">+23% cleaner pacing under <code>fq</code></td>
+    </tr>
+  </tbody>
+</table>
+
+2. **Dedicated `IPV6_FAST_REJECT` chain + self-healing `ipv6-watchdog`:** Instead of hand-editing router firewall rules every time some distant CDN has a broken HE.net route, we moved our fast-rejects into a dedicated **`IPV6_FAST_REJECT`** chain jumped at `FORWARD` rule #1 on the ZenWiFi BT10 (`192.168.12.1`) and wired up a 30-minute Python watchdog (`ipv6-watchdog.timer`) on `bufflehead`:
+   - **Probes 13 dual-stack Nix, OS, and AI mirrors** (`cache.nixos.org`, `cache.flakehub.com`, `edge.cache.flakehub.com`, `cache.numtide.com`, `cache.thalheim.io`, `nix-community.cachix.org`, `dl.google.com`, `archive.ubuntu.com`, `security.ubuntu.com`, `cdn.openbsd.org`, `github.com`, `objects.githubusercontent.com`, `huggingface.co`).
+   - **Strictly protects IPv6-only hosts:** Never quarantines an endpoint unless a healthy IPv4 path is verified.
+   - **2-strike hysteresis &amp; 24-hour auto-heal:** If a dual-stack mirror fails IPv6 connect or drops below **15 Mbps and &ge; 4&times; slower than IPv4** on two consecutive 4&ndash;8 MiB probes, the watchdog inserts only that specific `/128` into `IPV6_FAST_REJECT` with `--reject-with icmp6-addr-unreachable`. Clients fail over to IPv4 via Happy Eyeballs in **under 1 ms** (`cache.thalheim.io` in `0.195s`, `edge.cache.flakehub.com` in `0.051s`) while every healthy IPv6 mirror (`cache.nixos.org` at `15.9 ms` RTT, `dl.google.com` at `316 Mbps`, and all `.home.arpa` LAN services) keeps using IPv6 untouched. After 24 hours, quarantined `/128`s automatically unquarantine and re-probe so transient peering bugs heal themselves.
+   - **Atomic sync &amp; quick CLI:** The router chain is only touched when the desired `/128` set actually changes (preserving live packet/byte counters), and four tiny shell helpers (`v6-check`, `v6-reject`, `v6-allow`, `v6-status`) plus a live status table on our homenet dashboard let us inspect or override any route in seconds.
 
 ### Wait&mdash;Why Bother With IPv6 at All?
 
