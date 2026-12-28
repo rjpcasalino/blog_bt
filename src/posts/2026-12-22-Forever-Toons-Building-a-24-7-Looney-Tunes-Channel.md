@@ -86,6 +86,24 @@ I'm on the floor, floor I love to dance. Stack of **Looney Tunes** Blu-rays and 
   <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Inside the Vault browser: <strong>Rocko's Modern Life</strong> Blu-ray rips sitting cleanly beside DVD and OTA captures (<code>Blu-ray: 32 | DVD: 86 | OTA: 18</code>).</em></p>
 </div>
 
+And because Channel `99.1` doesn't discriminate between golden-age Warner Bros. slapstick and hand-animated 1990s mecha peak, the 4-episode OVA edition of **[Macross Plus](https://en.wikipedia.org/wiki/Macross_Plus) (1994)**—Shoji Kawamori and Shinichiro Watanabe's masterpiece with Yoko Kanno's soundtrack and Ichiro Itano's [Itano Circus](https://en.wikipedia.org/wiki/Ichiro_Itano) missile swarms—moved straight into the rotation alongside **Robotech**, **Jonny Quest**, and the **Dragon Ball Z** theatrical features (pushing the vault to **241 active titles / 87.1 hours / 442 GB**):
+
+<div style="text-align: center; margin: 1.5em 0;">
+  <img class="zoomable" src="/static/imgs/forever-toons-macross-vault.jpg" alt="Forever Toons CH 99.1 streaming Macross Plus (1994) Episode 1 live with AC3 5.1 Surround and local Vision AI proof thumbnails catching rocket exhaust at 02:10 and mecha laser beams at 02:34" style="max-width: 900px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+  <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em><strong>Macross Plus (1994)</strong> live on Channel 99.1: <code>gemma4:31b</code> didn't blink at 1990s anime either—flagging Episode 1 with 95% confidence for a rocket in flight at <code>02:10</code> and mecha laser fire at <code>02:34</code>.</em></p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
+  <div style="flex: 1 1 320px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/forever-toons-macross-yf21.jpg" alt="Deinterlaced frame from Macross Plus Episode 4 showing Guld Goa Bowman's YF-21 unleashing an Itano Circus micro-missile barrage" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+    <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Forced <code>bwdif</code> deinterlacing paying off on 1994 NTSC animation: Guld Goa Bowman's brain-controlled <strong>YF-21</strong> unleashing a full Itano Circus micro-missile swarm in Episode 4.</em></p>
+  </div>
+  <div style="flex: 1 1 320px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/forever-toons-macross-ghost-hud.jpg" alt="Deinterlaced frame from Macross Plus Episode 4 showing the YF-21 LIMITARE POINT DANGER HUD lock during Guld's final sacrifice against the unmanned Ghost X-9" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+    <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Machines will never replace us: Guld tearing the limiters off the YF-21 (<code>LIMITARE POINT DANGER</code>) in his final high-G dogfight sacrifice against Sharon Apple's unmanned <strong>Ghost X-9</strong>.</em></p>
+  </div>
+</div>
+
 
 ## Catching Airwaves Without Catching "DTV Snow"
 
@@ -98,6 +116,27 @@ So the unattended DVR on `bufflehead` got two strict house rules:
 <div style="text-align: center; margin: 1.5em 0;">
   <img class="zoomable" src="/static/imgs/forever-toons-metv-dvr.jpg" alt="Forever Toons MeTV DVR console showing Smart Auto-Record Watchers and 72-hour MeTV Toons Guide recording The Real Ghostbusters with TMNT, Sonic, and Underdog auto-queued" style="max-width: 900px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
   <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>The live <strong>MeTV DVR</strong> tab: Smart Auto-Record watchers tracking <strong>Tom &amp; Jerry</strong>, <strong>Popeye</strong>, <strong>Woody Woodpecker</strong>, and <strong>The Flintstones</strong> while <strong>The Real Ghostbusters</strong> records live and <strong>TMNT</strong>, <strong>Sonic</strong>, and <strong>Underdog</strong> sit auto-queued.</em></p>
+</div>
+
+## Keeping Score on Disk: Power-User DVR &amp; Read-Only Vault Guardrails
+
+Leaving an automated ATSC DVR running 24/7 for a week exposed the quiet way unattended media servers eat themselves: 42 signal-rejected MPEG-2 captures (`24.3 GB`) sitting invisibly inside `.rejected/`, 11 interrupted `.incoming/*.ts` orphan streams (`6.0 GB`) left behind after service restarts, and zero UI guardrails distinguishing an expendable Tuesday-morning OTA capture from a pristine Blu-ray rip.
+
+So **Forever Toons** grew a dedicated **`Storage` tab** and power-user DVR lifecycle engine built around one ironclad rule—**physical Blu-ray and DVD rips are strictly read-only (`RO`)**:
+
+- **Stacked OTA Budget &amp; Runway Telemetry**: Tracks `/mnt/mybook` free space (`11.65 TB` free of `16 TB`) alongside a dedicated `100 GB` OTA soft quota broken down across live Vault recordings, `.rejected/` quarantine, and `.incoming/` partials—complete with 7-day growth rate, runway days remaining, and one-click reclaimable space.
+- **Startup Orphan Recovery &amp; Vault-Aware Deduplication**: Any recording interrupted mid-airing by a reboot automatically reconciles on boot for 1-click rescue, smart watchers check `vault.db` before scheduling so we don't re-record episodes we already own on disc, and back-to-back recordings automatically trim overlapping `-60s / +90s` padding instead of fighting over a tuner.
+- **Recorded OTA Manager &amp; Dry-Run Retention**: Pin keepers forever (`keep_forever=1`), re-run commercial trimming, shrink bulky ATSC MPEG-2 captures down to hardware Intel `iHD` VAAPI H.264 in the background, and preview every retention rule via **`Preview Cleanup (Dry-Run)`** before a single byte is unlinked. Any `DELETE` or `shrink` call targeting a Blu-ray or DVD path outside `OTA/` gets bounced at the API boundary with `HTTP 403`.
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.5em 0;">
+  <div style="flex: 1 1 320px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/forever-toons-storage-budget.jpg" alt="Forever Toons Storage tab exposing 31.13 GB of reclaimable .rejected quarantine and .incoming orphan files on the stacked 100 GB OTA budget bar alongside the Recorded OTA Manager" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+    <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>Catching silent space leaks red-handed: the new <strong>Storage</strong> tab exposing <code>24.27 GB</code> in <code>.rejected</code> quarantine and <code>5.98 GB</code> in <code>.incoming</code> orphans (<code>31.13 GB</code> reclaimable) alongside per-recording Pin, Re-Trim, and VAAPI H.264 Shrink controls.</em></p>
+  </div>
+  <div style="flex: 1 1 320px; max-width: 48%; text-align: center;">
+    <img class="zoomable" src="/static/imgs/forever-toons-storage-series.jpg" alt="Forever Toons Storage tab showing Macross Plus cockpit frame live on air alongside the Vault Footprint by Series breakdown with RO read-only badges on Robotech, Jonny Quest, Rocko's Modern Life, Tiny Toon Adventures, Dragon Ball Z, and Macross Plus" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); cursor: zoom-in;" loading="lazy" decoding="async">
+    <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 6px;"><em>After cleanup (<code>442.0 GB / 87.1h / 241 titles</code>): <strong>Macross Plus</strong> cockpit animation live on air next to the per-series footprint table—with strict <code>RO</code> read-only locks protecting Blu-ray and DVD rips from DVR retention sweeps.</em></p>
+  </div>
 </div>
 
 ## ACME Rocket: Zero Combing, Zero Buffering
